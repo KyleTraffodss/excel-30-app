@@ -14,6 +14,9 @@ import './info';
 
 export * from './bantu';
 
+/** Hasil fungsi larik yang gagal berbentuk larik 1×1 berisi galat. */
+const galatTunggal = (l: Larik): Galat | null => { const v = l[0]![0]!; return l.length === 1 && l[0]!.length === 1 && apakahGalat(v) ? v : null; };
+
 daftarkan({
   SUM: gabungan(jumlah), AVERAGE: gabungan(rata), MIN: gabungan((n) => (n.length ? n.reduce((a, b) => Math.min(a, b)) : 0)), MAX: gabungan((n) => (n.length ? n.reduce((a, b) => Math.max(a, b)) : 0)),
   COUNT: { min: 1, maks: N, param: 'r', f: (arg: Hasil[], c) => { let n = 0; for (const a of arg) { if (a instanceof Rujukan || Array.isArray(a)) { for (const b of c.larik(a)) for (const v of b) if (typeof v === 'number') n++; } else { const v = c.tunggal(a); if (!apakahGalat(v) && !apakahGalat(keAngka(v))) n++; } } return n; } },
@@ -91,7 +94,7 @@ daftarkan({
   CHOOSE: { min: 2, maks: N, param: 'sl', f: ([n, ...s]: [Nilai, ...Simpul[]], c) => { const i = keAngka(n); if (apakahGalat(i)) return i; const x = Math.trunc(i); return x < 1 || x > s.length ? galat('#VALUE!') : c.hitung(s[x - 1]!); } },
   ROW: { min: 0, maks: 1, param: 'r', f: ([r]: [Hasil | undefined], c) => { if (r === undefined) return c.b + 1; if (!(r instanceof Rujukan)) return galat('#VALUE!'); const n = r.area.b2 - r.area.b1 + 1; return n === 1 ? r.area.b1 + 1 : Array.from({ length: Math.min(n, 100000) }, (_, i) => [r.area.b1 + i + 1]); } },
   COLUMN: { min: 0, maks: 1, param: 'r', f: ([r]: [Hasil | undefined], c) => { if (r === undefined) return c.k + 1; if (!(r instanceof Rujukan)) return galat('#VALUE!'); const n = r.area.k2 - r.area.k1 + 1; return n === 1 ? r.area.k1 + 1 : [Array.from({ length: n }, (_, i) => r.area.k1 + i + 1)]; } },
-  ROWS: { min: 1, maks: 1, param: 'r', f: ([r]: [Hasil], c) => (r instanceof Rujukan ? r.area.b2 - r.area.b1 + 1 : apakahGalat(r) ? r : c.larik(r).length) }, COLUMNS: { min: 1, maks: 1, param: 'r', f: ([r]: [Hasil], c) => (r instanceof Rujukan ? r.area.k2 - r.area.k1 + 1 : apakahGalat(r) ? r : c.larik(r)[0]!.length) },
+  ROWS: { min: 1, maks: 1, param: 'r', f: ([r]: [Hasil], c) => (r instanceof Rujukan ? r.area.b2 - r.area.b1 + 1 : galatTunggal(c.larik(r)) ?? c.larik(r).length) }, COLUMNS: { min: 1, maks: 1, param: 'r', f: ([r]: [Hasil], c) => (r instanceof Rujukan ? r.area.k2 - r.area.k1 + 1 : galatTunggal(c.larik(r)) ?? c.larik(r)[0]!.length) },
   // larik dinamis
   UNIQUE: { min: 1, maks: 3, param: 'ass', f: ([l, kol, sekali]: [Larik, Nilai | undefined, Nilai | undefined]) => { const t = kol ? transpos(l) : l; const n = new Map<string, number>(); t.forEach((b) => n.set(kunciUnik(b), (n.get(kunciUnik(b)) ?? 0) + 1)); const ada = new Set<string>(); const o = t.filter((b) => { const u = kunciUnik(b); if (sekali ? n.get(u) !== 1 : ada.has(u)) return false; ada.add(u); return true; }); return o.length ? (kol ? transpos(o) : o) : galat('#CALC!', 'Tidak ada nilai unik.'); } },
   FILTER: { min: 2, maks: 3, param: 'aal', f: ([l, s, kosong]: [Larik, Larik, Simpul | null | undefined], c) => { const tegak = s[0]!.length === 1 && s.length === l.length; if (!tegak && !(s.length === 1 && s[0]!.length === l[0]!.length)) return galat('#VALUE!', 'Syarat FILTER harus sama panjang dengan datanya.'); const u: boolean[] = []; for (const v of datar(s)) { const y = keLogika(v); if (apakahGalat(y)) return y; u.push(y); } const o = tegak ? l.filter((_, i) => u[i]) : l.map((b) => b.filter((_, i) => u[i])); return o.length && o[0]!.length ? o : kosongan(kosong) ? galat('#CALC!', 'Tidak ada baris yang memenuhi syarat. Isi bagian ketiga FILTER untuk pesan saat kosong.') : c.hitung(kosong!); } },
