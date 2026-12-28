@@ -1,0 +1,34 @@
+/* Token bersama. Pakai variabel ini, jangan warna literal. */
+:root {
+  color-scheme: light;
+  --latar: #faf9f5; --permukaan: #ffffff; --permukaan-2: #f2f0e9;
+  --teks: #22282a; --teks-2: #586064; --garis: #dcd9cf; --garis-kuat: #8b8f8b;
+  --aksen: #0b6e4f; --aksen-teks: #ffffff; --aksen-lembut: #e1f0e8;
+  --bahaya: #a8321f; --bahaya-lembut: #fbeae5; --peringatan: #7d5200; --peringatan-lembut: #fbf0d6; --sukses: #0b6e4f; --fokus: #1c5fc4;
+  --r: 6px; --j1: 4px; --j2: 8px; --j3: 12px; --j4: 16px; --j5: 24px; --j6: 40px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-rumus: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Roboto Mono", "Noto Sans Mono", monospace;
+  --bayang: 0 1px 2px rgb(34 40 42 / .08), 0 8px 24px rgb(34 40 42 / .14);
+  --sentuh: 36px; --skala-teks: 1;
+  /* rujukan rumus di lembar */
+  --ref-1: #1c5fc4; --ref-2: #b03a2e; --ref-3: #7a3fb0; --ref-4: #9a5a00; --ref-5: #00727a; --ref-6: #a82a73;
+}
+@media (pointer: coarse) { :root { --sentuh: 44px; } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="terang"]) {
+  color-scheme: dark;
+  --latar: #141819; --permukaan: #1b2021; --permukaan-2: #262c2d;
+  --teks: #ebe9e3; --teks-2: #a9b1af; --garis: #363e3f; --garis-kuat: #7d8785;
+  --aksen: #55c79a; --aksen-teks: #07231a; --aksen-lembut: #1c3b30;
+  --bahaya: #f0917f; --bahaya-lembut: #43221c; --peringatan: #e6b866; --peringatan-lembut: #3a2f17; --sukses: #55c79a; --fokus: #8ab8ff;
+  --bayang: 0 1px 2px rgb(0 0 0 / .4), 0 8px 28px rgb(0 0 0 / .5);
+  --ref-1: #8ab8ff; --ref-2: #f0917f; --ref-3: #c9a2f2; --ref-4: #e6b866; --ref-5: #6fd0d6; --ref-6: #f29ac8;
+} }
+:root[data-tema="gelap"] {
+  color-scheme: dark;
+  --latar: #141819; --permukaan: #1b2021; --permukaan-2: #262c2d;
+  --teks: #ebe9e3; --teks-2: #a9b1af; --garis: #363e3f; --garis-kuat: #7d8785;
+  --aksen: #55c79a; --aksen-teks: #07231a; --aksen-lembut: #1c3b30;
+  --bahaya: #f0917f; --bahaya-lembut: #43221c; --peringatan: #e6b866; --peringatan-lembut: #3a2f17; --sukses: #55c79a; --fokus: #8ab8ff;
+  --bayang: 0 1px 2px rgb(0 0 0 / .4), 0 8px 28px rgb(0 0 0 / .5);
+  --ref-1: #8ab8ff; --ref-2: #f0917f; --ref-3: #c9a2f2; --ref-4: #e6b866; --ref-5: #6fd0d6; --ref-6: #f29ac8;
+}
