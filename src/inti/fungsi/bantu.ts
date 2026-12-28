@@ -1,5 +1,5 @@
 /** Pembantu bersama semua berkas fungsi. Tidak mendaftarkan apa pun. */
-import { apakahGalat, bandingkan, dariSerial, galat, keAngka, keLogika, keTeks, serialDari, teksKeAngka, type Galat, type Larik, type Nilai } from '../nilai';
+import { apakahGalat, bandingkan, dariSerial, galat, keAngka, keLogika, keTeks, teksKeAngka, type Galat, type Larik, type Nilai } from '../nilai';
 import { MAKS_BARIS, MAKS_KOLOM } from '../alamat';
 import type { Simpul } from '../pengurai';
 import { kumpulAngka, NA, Rujukan, type DefFungsi, type Hasil, type Konteks } from './daftar';

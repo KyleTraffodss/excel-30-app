@@ -148,7 +148,7 @@ export function periksaBuku(v: unknown): BukuJSON {
 export function periksaPekerjaan(v: unknown): Pekerjaan {
   if (!obj(v) || !teks(v.id, 300) || !v.id || !angka(v.diubah) || !cacah(v.rev)) return tolak('Pekerjaan tersimpan tidak terbaca.');
   if (v.tambahan !== undefined && !obj(v.tambahan)) tolak('Catatan tambahan pekerjaan rusak.');
-  return { id: v.id, buku: periksaBuku(v.buku), diubah: v.diubah, rev: v.rev, ...(v.tambahan === undefined ? {} : { tambahan: v.tambahan }) };
+  return { id: v.id, buku: periksaBuku(v.buku), diubah: v.diubah, rev: v.rev, ...(obj(v.tambahan) ? { tambahan: v.tambahan } : {}) };
 }
 
 // ---------- migrasi: satu langkah per versi, dipakai oleh IndexedDB dan berkas cadangan ----------
