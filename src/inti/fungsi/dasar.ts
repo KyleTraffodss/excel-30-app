@@ -1,4 +1,4 @@
-import { apakahGalat, bandingkan, dariSerial, galat, keAngka, keLogika, keTeks, serialDari, teksKeAngka, type Larik, type Nilai } from '../nilai';
+import { type Galat, apakahGalat, bandingkan, dariSerial, galat, keAngka, keLogika, keTeks, serialDari, teksKeAngka, type Larik, type Nilai } from '../nilai';
 import { formatAngka } from '../format';
 import type { Simpul } from '../pengurai';
 import { daftarkan, FungsiLambda, NA, Rujukan, type Hasil } from './daftar';
