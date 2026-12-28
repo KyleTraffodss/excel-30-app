@@ -6,12 +6,12 @@ import { simpanan } from '@/simpan';
 let versi = 0; const pendengar = new Set<() => void>();
 simpanan.langgan(() => { versi++; pendengar.forEach((f) => f()); });
 const dengar = (f: () => void): (() => void) => { pendengar.add(f); return () => { pendengar.delete(f); }; };
-const pantau = (): number => useSyncExternalStore(dengar, () => versi);
-export const useProfil = (): Profil => { pantau(); return simpanan.profil(); };
+const usePantau = (): number => useSyncExternalStore(dengar, () => versi);
+export const useProfil = (): Profil => { usePantau(); return simpanan.profil(); };
 export const usePengaturan = (): Pengaturan => useProfil().pengaturan;
 export const useRegional = (): Regional => (usePengaturan().regional === 'en' ? KANONIK : INDONESIA);
-export const usePercobaan = (): Percobaan[] => { pantau(); return simpanan.percobaan(); };
-export const useStatusSimpan = (): StatusSimpan => { pantau(); return simpanan.status(); };
+export const usePercobaan = (): Percobaan[] => { usePantau(); return simpanan.percobaan(); };
+export const useStatusSimpan = (): StatusSimpan => { usePantau(); return simpanan.status(); };
 export { simpanan };
 
 export function hariLokal(d = new Date()): string { const p = (n: number): string => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
