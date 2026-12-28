@@ -89,4 +89,9 @@ describe('cek nonrumus', () => {
     const gr: Aksi = { t: 'grafik', grafik: { id: 'g', jenis: 'kolom', judul: 'Umur peserta', kategori: 'A2:A4', seri: [{ nama: 'Umur', nilai: 'S!$B$2:$B$4' }], di: 'D2', sumbuX: 'Nama', sumbuY: 'Tahun' } }; const tg = t1({ c: 'grafik', jenis: ['kolom'], berjudul: true, sumbuBernama: true, mulaiNol: true, kategori: 'A2:A4', memuat: ['B2:B4'] }, [gr]); expect(nilai(tg, [gr]).utama).toBeNull(); expect(nilai(tg, [gr, { t: 'grafikUbah', id: 'g', ubah: { mulaiNol: false } }]).utama!.pesan).toMatch(/nol/);
     const m = nilai(tugas(data, [{ c: 'manual', rubrik: 'Jelas' }, { c: 'lembar', ada: ['S'] }], []), []); expect(m).toMatchObject({ lulus: true, belumDinilai: 1 });
   });
+  it('pivot: susunan, hasil, kesegaran (data beku dipasang langsung)', () => {
+    const isiJ: Isi = { S: { A1: 'Kota', B1: 'Jenis', C1: 'Nilai', A2: 'Solo', B2: 'ATK', C2: 5, A3: 'Tegal', B3: 'ATK', C3: 7, A4: 'Solo', B4: 'Kue', C4: 1 } }; const t = tugas(isiJ, [{ c: 'pivot', baris: ['Kota'], kolom: ['Jenis'], nilai: [{ kolom: 'Nilai', ringkas: 'SUM' }], hasil: { Solo: 6, 'Solo|ATK': 5, ATK: 12, Total: 13 }, segar: true, tanpaSaring: true }], []);
+    const buat = (ringkas: 'SUM' | 'COUNT', saring: Record<string, string[]> = {}): Sesi => { const s = kerja(t, []); s.meta(s.lembar, { pivot: [{ id: 'p', sumber: 'S!A1:C4', di: 'E1', baris: ['Kota'], kolom: ['Jenis'], nilai: [{ kolom: 'Nilai', ringkas }], saring, tembolok: { kepala: ['Kota', 'Jenis', 'Nilai'], data: [['Solo', 'ATK', 5], ['Tegal', 'ATK', 7], ['Solo', 'Kue', 1]] } }] }); return s; };
+    expect(periksa(t, buat('SUM')).utama).toBeNull(); expect(periksa(t, buat('COUNT')).utama!.kode).toBe('ringkasan-salah'); expect(periksa(t, buat('SUM', { Kota: ['Solo'] })).utama!.kode).toBe('filter-tersisa'); const s = buat('SUM'); s.jalankan(isi('C2', '9')); expect(periksa(t, s).utama!.kode).toBe('belum-segar'); expect(nilai(t, []).utama!.kode).toBe('belum-diisi');
+  });
 });
