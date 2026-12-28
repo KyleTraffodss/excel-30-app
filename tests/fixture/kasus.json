@@ -1,0 +1,234 @@
+[
+  {
+    "hari": 5,
+    "tugas": "Hitung nilai setelah potongan tetap",
+    "input": {
+      "B2": 3,
+      "C2": 8000,
+      "D2": 2000
+    },
+    "tujuan": "E2",
+    "contoh": "=B2*C2-D2",
+    "hasil": 22000,
+    "ubah": {
+      "B2": 4
+    },
+    "hasil_baru": 30000,
+    "jawaban_keliru": "=B2*(C2-D2)",
+    "umpan_balik": "Potongan hanya sekali per nota. Bagian mana yang dikalikan jumlah barang?"
+  },
+  {
+    "hari": 6,
+    "tugas": "Jumlahkan lima transaksi",
+    "input": {
+      "B2": 12000,
+      "B3": 8000,
+      "B4": 5000,
+      "B5": 15000,
+      "B6": 10000
+    },
+    "tujuan": "B7",
+    "contoh": "=SUM(B2:B6)",
+    "hasil": 50000,
+    "ubah": {
+      "B6": 27000
+    },
+    "hasil_baru": 67000,
+    "jawaban_keliru": "=SUM(B2:B5)",
+    "umpan_balik": "Transaksi di B6 belum ikut. Coba lihat ujung area yang disorot."
+  },
+  {
+    "hari": 6,
+    "tugas": "Rata-rata penjualan tercatat",
+    "input": {
+      "B2": 0,
+      "B3": null,
+      "B4": 60
+    },
+    "tujuan": "B5",
+    "contoh": "=AVERAGE(B2:B4)",
+    "hasil": 30,
+    "ubah": {
+      "B3": 30,
+      "B4": 90
+    },
+    "hasil_baru": 40,
+    "jawaban_keliru": "=SUM(B2:B4)/3",
+    "umpan_balik": "Hari yang belum dicatat berbeda dengan hari berpenjualan nol."
+  },
+  {
+    "hari": 8,
+    "tugas": "Hitung biaya layanan. Salin C2 ke C3",
+    "input": {
+      "B2": 20000,
+      "B3": 40000,
+      "F1": 0.1
+    },
+    "tujuan": "C2:C3",
+    "contoh": "=B2*$F$1",
+    "hasil": [
+      2000,
+      4000
+    ],
+    "ubah": {
+      "F1": 0.15
+    },
+    "hasil_baru": [
+      3000,
+      6000
+    ],
+    "jawaban_keliru": "=B2*F1",
+    "umpan_balik": "Saat disalin ke bawah, referensi tarif ikut turun. Periksa barisnya."
+  },
+  {
+    "hari": 9,
+    "tugas": "Lulus mulai 70",
+    "input": {
+      "B2": 70
+    },
+    "tujuan": "C2",
+    "contoh": "=IF(B2>=70,\"Lulus\",\"Ulang\")",
+    "hasil": "Lulus",
+    "ubah": {
+      "B2": 69
+    },
+    "hasil_baru": "Ulang",
+    "jawaban_keliru": "=IF(B2>70,\"Lulus\",\"Ulang\")",
+    "umpan_balik": "Nilai tepat 70 juga memenuhi syarat."
+  },
+  {
+    "hari": 10,
+    "tugas": "Bonus jika penjualan minimal 100 dan kehadiran minimal 90%",
+    "input": {
+      "A2": 101,
+      "B2": 0.89
+    },
+    "tujuan": "C2",
+    "contoh": "=AND(A2>=100,B2>=90%)",
+    "hasil": false,
+    "ubah": {
+      "B2": 0.9
+    },
+    "hasil_baru": true,
+    "jawaban_keliru": "=OR(A2>=100,B2>=90%)",
+    "umpan_balik": "Kedua syarat harus terpenuhi bersamaan."
+  },
+  {
+    "hari": 11,
+    "tugas": "Total Bogor yang lunas",
+    "input": {
+      "A2": "Bogor",
+      "A3": "Bogor",
+      "A4": "Depok",
+      "B2": "Lunas",
+      "B3": "Tempo",
+      "B4": "Lunas",
+      "C2": 140,
+      "C3": 40,
+      "C4": 90
+    },
+    "tujuan": "D2",
+    "contoh": "=SUMIFS(C2:C4,A2:A4,\"Bogor\",B2:B4,\"Lunas\")",
+    "hasil": 140,
+    "ubah": {
+      "B3": "Lunas"
+    },
+    "hasil_baru": 180,
+    "jawaban_keliru": "=SUMIF(A2:A4,\"Bogor\",C2:C4)",
+    "umpan_balik": "Cek apakah pesanan tempo ikut dihitung."
+  },
+  {
+    "hari": 12,
+    "tugas": "Hitung keterlambatan di atas nol",
+    "input": {
+      "A2": 0,
+      "A3": 4,
+      "A4": 9
+    },
+    "tujuan": "B2",
+    "contoh": "=COUNTIF(A2:A4,\">0\")",
+    "hasil": 2,
+    "ubah": {
+      "A4": 0
+    },
+    "hasil_baru": 1,
+    "jawaban_keliru": "=COUNT(A2:A4)",
+    "umpan_balik": "Nol juga angka. Batasi baris yang dihitung."
+  },
+  {
+    "hari": 15,
+    "tugas": "Ambil tiga digit tengah sebagai teks",
+    "input": {
+      "A2": "JKT-042-A"
+    },
+    "tujuan": "B2",
+    "contoh": "=MID(A2,5,3)",
+    "hasil": "042",
+    "ubah": {
+      "A2": "BDG-008-B"
+    },
+    "hasil_baru": "008",
+    "jawaban_keliru": "=MID(A2,4,3)",
+    "umpan_balik": "Tanda hubung pertama ada di posisi keempat."
+  },
+  {
+    "hari": 16,
+    "tugas": "Rapikan spasi nama",
+    "input": {
+      "A2": "  Eva   Sari "
+    },
+    "tujuan": "B2",
+    "contoh": "=TRIM(A2)",
+    "hasil": "Eva Sari",
+    "ubah": {
+      "A2": "  Eka  "
+    },
+    "hasil_baru": "Eka",
+    "jawaban_keliru": "=SUBSTITUTE(A2,\" \",\"\")",
+    "umpan_balik": "Pertahankan satu spasi antar kata."
+  },
+  {
+    "hari": 19,
+    "tugas": "Cari harga SKU, tampilkan Cek jika hilang",
+    "input": {
+      "D2": "K1",
+      "A2": "K2",
+      "A3": "K1",
+      "B2": 900,
+      "B3": 650
+    },
+    "tujuan": "E2",
+    "contoh": "=XLOOKUP(D2,A2:A3,B2:B3,\"Cek\")",
+    "hasil": 650,
+    "ubah": {
+      "D2": "K9"
+    },
+    "hasil_baru": "Cek",
+    "jawaban_keliru": "=XLOOKUP(D2,A2:A3,B2:B3)",
+    "umpan_balik": "Bagaimana jika kodenya tidak ditemukan?"
+  },
+  {
+    "hari": 24,
+    "tugas": "Urutkan kota unik",
+    "input": {
+      "A2": "Solo",
+      "A3": "Bogor",
+      "A4": "Solo"
+    },
+    "tujuan": "C2:C3",
+    "contoh": "=SORT(UNIQUE(A2:A4))",
+    "hasil": [
+      "Bogor",
+      "Solo"
+    ],
+    "ubah": {
+      "A3": "Tegal"
+    },
+    "hasil_baru": [
+      "Solo",
+      "Tegal"
+    ],
+    "jawaban_keliru": "=UNIQUE(A2:A4)",
+    "umpan_balik": "Daftar sudah unik. Periksa urutan alfabetnya."
+  }
+]

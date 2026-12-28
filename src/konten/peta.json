@@ -1,0 +1,546 @@
+[
+ {
+  "hari": 1,
+  "kasus": "Kios pertama",
+  "topik": [
+   "Kenali buku kerja",
+   "Buka lembar",
+   "Temukan kepala kolom",
+   "Klik sel B2",
+   "Ketik dan batalkan"
+  ],
+  "bukti_mandiri": "Tulis Kopi di B2, batalkan, lalu masukkan lagi tanpa mengubah B1.",
+  "ulang_hari": [],
+  "mode": "latihan"
+ },
+ {
+  "hari": 2,
+  "kasus": "Daftar belanja",
+  "topik": [
+   "Alamat sel",
+   "Pilih rentang",
+   "Pilih baris",
+   "Salin dan tempel",
+   "Sesuaikan lebar"
+  ],
+  "bukti_mandiri": "Salin A2:B5 ke D2:E5 tanpa menimpa judul.",
+  "ulang_hari": [
+   1
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 3,
+  "kasus": "Peserta kursus",
+  "topik": [
+   "Teks dan angka",
+   "Nol di depan",
+   "Tanggal",
+   "Persentase",
+   "Kosong dan nol"
+  ],
+  "bukti_mandiri": "Pertahankan ID 0012 dan masukkan kehadiran 75% sebagai angka.",
+  "ulang_hari": [
+   2
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 4,
+  "kasus": "Daftar harga",
+  "topik": [
+   "Format Rupiah",
+   "Desimal",
+   "Perataan",
+   "Batas dan hierarki",
+   "Format tanggal"
+  ],
+  "bukti_mandiri": "Rapikan katalog agar nilai tetap bisa dihitung.",
+  "ulang_hari": [
+   3,
+   1
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 5,
+  "kasus": "Nota warung",
+  "topik": [
+   "Tanda sama dengan",
+   "Tambah dan kurang",
+   "Kali dan bagi",
+   "Urutan operasi",
+   "Isi ke bawah"
+  ],
+  "bukti_mandiri": "Hitung subtotal per baris dan potongan setelah perkalian.",
+  "ulang_hari": [
+   4,
+   2
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 6,
+  "kasus": "Kas toko",
+  "topik": [
+   "SUM",
+   "AVERAGE",
+   "MIN",
+   "MAX",
+   "COUNT"
+  ],
+  "bukti_mandiri": "Rekap lima pemasukan lalu cek jumlah observasi numerik.",
+  "ulang_hari": [
+   5,
+   3
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 7,
+  "kasus": "Proyek 1 • Keuangan pribadi",
+  "topik": [
+   "Susun transaksi",
+   "Pisahkan masuk dan keluar",
+   "Total dua kolom",
+   "Hitung saldo",
+   "Uji perubahan"
+  ],
+  "bukti_mandiri": "Serahkan buku kas dengan saldo yang mengikuti koreksi transaksi.",
+  "ulang_hari": [
+   6,
+   4
+  ],
+  "mode": "proyek"
+ },
+ {
+  "hari": 8,
+  "kasus": "Simulasi kurs",
+  "topik": [
+   "Referensi relatif",
+   "Kunci baris",
+   "Kunci kolom",
+   "Kunci sel",
+   "Salin dua arah"
+  ],
+  "bukti_mandiri": "Buat matriks konversi tiga harga dengan tiga kurs latihan.",
+  "ulang_hari": [
+   7,
+   5,
+   1
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 9,
+  "kasus": "Nilai kursus",
+  "topik": [
+   "Perbandingan",
+   "IF",
+   "Batas inklusif",
+   "IF bertingkat",
+   "Uji nilai batas"
+  ],
+  "bukti_mandiri": "Kelompokkan nilai ke tiga predikat termasuk tepat 70 dan 85.",
+  "ulang_hari": [
+   8,
+   6,
+   2
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 10,
+  "kasus": "Seleksi beasiswa",
+  "topik": [
+   "AND",
+   "OR",
+   "NOT",
+   "IFS",
+   "Prioritas syarat"
+  ],
+  "bukti_mandiri": "Bangun keputusan dengan dua syarat wajib dan satu pengecualian.",
+  "ulang_hari": [
+   9,
+   7,
+   3
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 11,
+  "kasus": "Penjualan cabang",
+  "topik": [
+   "SUMIF",
+   "Pola kriteria",
+   "SUMIFS",
+   "Kriteria angka",
+   "Rekonsiliasi"
+  ],
+  "bukti_mandiri": "Jumlahkan penjualan lunas khusus Bogor di atas ambang.",
+  "ulang_hari": [
+   10,
+   8,
+   4
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 12,
+  "kasus": "Absensi tim",
+  "topik": [
+   "COUNTIF",
+   "COUNTIFS",
+   "AVERAGEIF",
+   "Rata-rata per tim",
+   "Periksa penyebut"
+  ],
+  "bukti_mandiri": "Hitung pegawai terlambat per divisi dan rata-rata menit keterlambatan hanya yang terlambat.",
+  "ulang_hari": [
+   11,
+   9,
+   5
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 13,
+  "kasus": "Audit laporan",
+  "topik": [
+   "Baca pesan galat",
+   "Telusuri sumber",
+   "Perbaiki referensi",
+   "IFERROR",
+   "Uji regresi"
+  ],
+  "bukti_mandiri": "Perbaiki pembagian nol dan referensi putus tanpa menyembunyikan kesalahan input.",
+  "ulang_hari": [
+   12,
+   10,
+   6
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 14,
+  "kasus": "Proyek 2 • Penggajian fiktif",
+  "topik": [
+   "Pisahkan parameter",
+   "Hitung gaji",
+   "Terapkan bonus",
+   "Rekap divisi",
+   "Audit batas"
+  ],
+  "bukti_mandiri": "Buat slip simulasi dengan bonus jika target tercapai dan kehadiran minimal 90%.",
+  "ulang_hari": [
+   13,
+   11,
+   7
+  ],
+  "mode": "proyek"
+ },
+ {
+  "hari": 15,
+  "kasus": "Kode gudang",
+  "topik": [
+   "LEN",
+   "LEFT",
+   "RIGHT",
+   "MID",
+   "Validasi panjang"
+  ],
+  "bukti_mandiri": "Pisahkan JKT-042-A menjadi lokasi, nomor teks dan kategori.",
+  "ulang_hari": [
+   14,
+   12,
+   8,
+   1
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 16,
+  "kasus": "Kontak pelanggan",
+  "topik": [
+   "TRIM",
+   "CLEAN",
+   "SUBSTITUTE",
+   "TEXTJOIN",
+   "Audit duplikat"
+  ],
+  "bukti_mandiri": "Rapikan spasi, baris baru dan pemisah sebelum menggabungkan alamat.",
+  "ulang_hari": [
+   15,
+   13,
+   9,
+   2
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 17,
+  "kasus": "Jadwal proyek",
+  "topik": [
+   "DATE",
+   "TODAY",
+   "EOMONTH",
+   "NETWORKDAYS",
+   "Daftar libur"
+  ],
+  "bukti_mandiri": "Hitung hari kerja sampai akhir bulan dengan satu hari libur latihan.",
+  "ulang_hari": [
+   16,
+   14,
+   10,
+   3
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 18,
+  "kasus": "Tarif pengiriman",
+  "topik": [
+   "Kunci pencarian",
+   "VLOOKUP",
+   "HLOOKUP",
+   "Exact match",
+   "Kode hilang"
+  ],
+  "bukti_mandiri": "Ambil tarif dari tabel vertikal dan horizontal yang diacak.",
+  "ulang_hari": [
+   17,
+   15,
+   11,
+   4
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 19,
+  "kasus": "Katalog produk",
+  "topik": [
+   "XLOOKUP",
+   "XMATCH",
+   "Cari ke kiri",
+   "Pesan jika hilang",
+   "Kunci ganda"
+  ],
+  "bukti_mandiri": "Kembalikan nama berdasarkan SKU dan tandai SKU tak dikenal.",
+  "ulang_hari": [
+   18,
+   16,
+   12,
+   5
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 20,
+  "kasus": "Matriks ongkir",
+  "topik": [
+   "INDEX",
+   "MATCH",
+   "Pencarian dua arah",
+   "Referensi antarlembar",
+   "Audit hasil"
+  ],
+  "bukti_mandiri": "Cari biaya berdasarkan kota dan jenis layanan dari lembar Tarif.",
+  "ulang_hari": [
+   19,
+   17,
+   13,
+   6
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 21,
+  "kasus": "Proyek 3 • Inventaris",
+  "topik": [
+   "Gabung master",
+   "Hitung masuk",
+   "Hitung keluar",
+   "Cek stok minimum",
+   "Daftar pengecualian"
+  ],
+  "bukti_mandiri": "Rekap stok akhir per SKU dan laporkan kode asing terpisah.",
+  "ulang_hari": [
+   20,
+   18,
+   14,
+   7
+  ],
+  "mode": "proyek"
+ },
+ {
+  "hari": 22,
+  "kasus": "Pesanan marketplace",
+  "topik": [
+   "Urut multikunci",
+   "Filter",
+   "Excel Tables",
+   "Referensi terstruktur",
+   "Baris baru"
+  ],
+  "bukti_mandiri": "Urutkan pesanan per status dan tanggal tanpa merusak pasangan ID dan nilai.",
+  "ulang_hari": [
+   21,
+   19,
+   15,
+   8
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 23,
+  "kasus": "Formulir admin",
+  "topik": [
+   "Daftar pilihan",
+   "Batas nilai",
+   "Pesan input",
+   "Conditional Formatting",
+   "Rumus per baris"
+  ],
+  "bukti_mandiri": "Batasi status dan sorot baris terlambat yang belum lunas.",
+  "ulang_hari": [
+   22,
+   20,
+   16,
+   9
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 24,
+  "kasus": "Daftar dinamis",
+  "topik": [
+   "UNIQUE",
+   "FILTER",
+   "SORT",
+   "Area spill",
+   "Hasil kosong"
+  ],
+  "bukti_mandiri": "Buat daftar kota unik pelanggan aktif yang terurut otomatis.",
+  "ulang_hari": [
+   23,
+   21,
+   17,
+   10
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 25,
+  "kasus": "Analisis gerai",
+  "topik": [
+   "Siapkan sumber",
+   "PivotTable",
+   "Rows dan Columns",
+   "Sum versus Count",
+   "Refresh"
+  ],
+  "bukti_mandiri": "Bandingkan omzet per cabang dan kategori setelah transaksi baru masuk.",
+  "ulang_hari": [
+   24,
+   22,
+   18,
+   11
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 26,
+  "kasus": "Rapat penjualan",
+  "topik": [
+   "Pilih grafik",
+   "PivotChart",
+   "Slicer",
+   "Label dan skala",
+   "Reset filter"
+  ],
+  "bukti_mandiri": "Sajikan tren dan perbandingan dengan penyaring cabang.",
+  "ulang_hari": [
+   25,
+   23,
+   19,
+   12
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 27,
+  "kasus": "Impor bulanan",
+  "topik": [
+   "Hubungkan CSV",
+   "Tipe data",
+   "Bersihkan",
+   "Append dan Merge",
+   "Refresh query"
+  ],
+  "bukti_mandiri": "Gabungkan dua bulan lalu muat ulang setelah penambahan data.",
+  "ulang_hari": [
+   26,
+   24,
+   20,
+   13
+  ],
+  "mode": "latihan"
+ },
+ {
+  "hari": 28,
+  "kasus": "Proyek 4 • Dashboard",
+  "topik": [
+   "Tentukan audiens",
+   "Definisikan KPI",
+   "Susun visual",
+   "Hubungkan filter",
+   "Tulis insight"
+  ],
+  "bukti_mandiri": "Serahkan satu halaman berisi omzet, laba, tren, peringkat dan dua rekomendasi.",
+  "ulang_hari": [
+   27,
+   25,
+   21,
+   14
+  ],
+  "mode": "proyek"
+ },
+ {
+  "hari": 29,
+  "kasus": "Tes kerja",
+  "topik": [
+   "Baca brief",
+   "Tentukan prioritas",
+   "Kerjakan tanpa hint",
+   "Audit workbook",
+   "Serah terima"
+  ],
+  "bukti_mandiri": "Selesaikan satu tes acak dan jelaskan proses pemeriksaan hasil.",
+  "ulang_hari": [
+   28,
+   26,
+   22,
+   15
+  ],
+  "mode": "ujian"
+ },
+ {
+  "hari": 30,
+  "kasus": "Proyek akhir • Ritel",
+  "topik": [
+   "Audit data mentah",
+   "Bersihkan dan gabung",
+   "Hitung margin",
+   "Bangun dashboard",
+   "Pertahankan kesimpulan"
+  ],
+  "bukti_mandiri": "Serahkan workbook, daftar pengecualian dan memo keputusan untuk satu varian ujian.",
+  "ulang_hari": [
+   29,
+   27,
+   23,
+   16
+  ],
+  "mode": "ujian"
+ }
+]
