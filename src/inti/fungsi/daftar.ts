@@ -26,6 +26,7 @@ export interface DefFungsi {
   min: number; maks: number; param: string; ulang?: number;
   /** jangan rambatkan galat dari argumen `s` secara otomatis */ terimaGalat?: boolean;
   /** dihitung ulang setiap kali */ goyah?: boolean;
+  /** bergantung pada baris yang disembunyikan filter */ pekaFilter?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   f: (arg: any, c: Konteks) => Hasil;
 }
