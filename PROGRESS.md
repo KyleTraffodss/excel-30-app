@@ -10,3 +10,17 @@
 
 ## Keputusan: repo publik (28 Des 2026)
 Repo https://github.com/KyleTraffodss/excel-30-app bersifat publik atas keputusan pengguna. `server/kunci/kunci_A–E.json` ikut terlihat, jadi kelima varian ini TIDAK rahasia. Gate "kunci ujian tidak bocor" hanya berlaku untuk antarmuka/build (`dist/`), bukan repo. Ujian resmi butuh varian dan kunci baru di luar repo.
+
+## Checkpoint 1 (28 Des 2026)
+| Bagian | Status | Bukti |
+|---|---|---|
+| Mesin inti | jalan | `tests/unit/inti.test.ts`, fuzz 60 benih × 60 aksi (`tests/independen/fuzz-inti.test.ts`) |
+| Penyimpanan lokal | jalan, belum dicoba di browser | `tests/unit/simpan.test.ts` (6 tes) |
+| Penilai + diagnosis | jalan | `tests/unit/penilai*.test.ts` |
+| Materi | hari 1 dari 30 | `tests/unit/konten.test.ts` menjalankan semua solusi, varian, jawaban keliru |
+| Grid, kelas, beranda | dikerjakan peran 4 | belum diuji |
+| Ujian + server | dikerjakan peran 3 | belum diuji |
+
+Uji: `npx vitest run` → 120 lulus. Bug mayor yang ditemukan fuzz dan diperbaiki: undo setelah undo struktur menulis ke lembar yang salah.
+Tertunda: hari 2–30, pustaka fungsi belum dibandingkan dengan LibreOffice, pivot, CSV/XLSX, tutor/ulasan, offline, dataset, 100 tantangan, 10 simulasi, seluruh gate.
+Berikutnya: integrasikan UI, uji alur tamu di browser, lalu hari 2–7.
