@@ -14,10 +14,13 @@ interface Catatan { percobaan: string; versiTugas: number; varian: number | null
 const catatanBaru = (t: Tugas, varian: number | null = null): Catatan => ({ percobaan: idBaru(), versiTugas: t.versi, varian, mulai: Date.now(), hint: 0, cobaan: 0, keliru: [], aktifMs: 0, lulus: false, jejak: [] });
 const sahkan = (x: Record<string, unknown> | undefined, t: Tugas): Catatan | null => { const c = x as Partial<Catatan> | undefined; return c && typeof c.percobaan === 'string' && c.versiTugas === t.versi && Array.isArray(c.keliru) && Array.isArray(c.jejak) && !(typeof c.varian === 'number' && !t.varian?.[c.varian]) ? { ...catatanBaru(t), ...c } : null; };
 
+/** Semua aksi terakhir ikut disimpan; perpindahan sel cukup beberapa yang terbaru. */
+const ringkasJejak = (j: readonly Aksi[]): Aksi[] => { const mulai = j.length - 20; return j.filter((a, i) => a.t !== 'pilih' || i >= mulai).slice(-200); };
+
 export interface KerjaTugas {
   kendali: KendaliGrid; hint: number; cobaan: number; lulus: boolean; varian: number | null; hasil: HasilPeriksa | null; /** hasil masih menggambarkan lembar saat ini */ segar: boolean;
   /** dua kesalahan sejenis */ macet: boolean; bisaBatalUlang: boolean; konflik: boolean;
-  periksa(): void; bukaHint(): void; ulangi(): void; batalUlang(): void; varianBaru(): void; tunjukkanSolusi(): void; muatTerbaru(): void; simpanSekarang(): void;
+  periksa(): void; bukaHint(): void; ulangi(): void; batalUlang(): void; varianBaru(): void; tunjukkanSolusi(): void; tutupKonflik(): void; simpanSekarang(): void;
 }
 interface Isi { c: KendaliGrid; catat: Catatan }
 export function useTugas(tugas: Tugas, konteks: Percobaan['konteks'] = 'pelajaran'): KerjaTugas | null {
@@ -25,19 +28,19 @@ export function useTugas(tugas: Tugas, konteks: Percobaan['konteks'] = 'pelajara
   const [isi, setIsi] = useState<Isi | null>(null), [hasil, setHasil] = useState<{ h: HasilPeriksa; versi: number } | null>(null), [lama, setLama] = useState<Isi | null>(null), [konflik, setKonflik] = useState(false), [putar, setPutar] = useState(0), [, segarkan] = useState(0);
   const ref = useRef<Isi | null>(null), mulaiAktif = useRef(0);
   const buka = useCallback((buku: ReturnType<typeof siapkanBuku>, catat: Catatan): Isi => {
-    const s = new Sesi(buku, { regional }); s.jejak.push(...catat.jejak);
+    const s = new Sesi(buku, { regional, jejak: catat.jejak });
     if (tugas.mulaiDi) { const p = pecahLembar(tugas.mulaiDi); if (!p.lembar || p.lembar === s.lembar.nama) s.jalankan({ t: 'pilih', di: p.alamat }); }
     return { c: new KendaliGrid(s), catat };
   }, [regional, tugas]);
   const pasang = useCallback((x: Isi): void => { ref.current = x; setIsi(x); setHasil(null); }, []);
   const kiniMs = (): number => { const t = performance.now(), d = document.visibilityState === 'visible' ? t - mulaiAktif.current : 0; mulaiAktif.current = t; return d; };
   const simpan = useCallback((segera = false): void => {
-    const x = ref.current; if (!x) return; x.catat = { ...x.catat, aktifMs: x.catat.aktifMs + (x.catat.lulus ? (kiniMs(), 0) : kiniMs()), jejak: x.c.sesi.jejak.filter((a) => a.t !== 'pilih').slice(-120) };
+    const x = ref.current; if (!x) return; x.catat = { ...x.catat, aktifMs: x.catat.aktifMs + (x.catat.lulus ? (kiniMs(), 0) : kiniMs()), jejak: ringkasJejak(x.c.sesi.jejak) };
     void simpanan.simpanPekerjaan(id, x.c.sesi.keBuku(), { ...x.catat }, segera);
   }, [id]);
 
-  useEffect(() => { let hidup = true; void simpanan.pekerjaan(id).catch(() => null).then((p) => { if (!hidup) return; const lamaC = sahkan(p?.tambahan, tugas); mulaiAktif.current = performance.now(); pasang(p && lamaC ? buka(p.buku, lamaC) : buka(siapkanBuku(tugas), catatanBaru(tugas))); setKonflik(false); }); return () => { hidup = false; }; }, [id, tugas, buka, pasang, putar]);
-  useEffect(() => simpanan.saatKonflik((x) => { if (x === id) setKonflik(true); }), [id]);
+  useEffect(() => { let hidup = true; void simpanan.pekerjaan(id).catch(() => null).then((p) => { if (!hidup) return; const lamaC = sahkan(p?.tambahan, tugas); mulaiAktif.current = performance.now(); pasang(p && lamaC ? buka(p.buku, lamaC) : buka(siapkanBuku(tugas), catatanBaru(tugas))); }); return () => { hidup = false; }; }, [id, tugas, buka, pasang, putar]);
+  useEffect(() => simpanan.saatKonflik((x) => { if (x === id) { ref.current = null; setKonflik(true); setPutar((n) => n + 1); } }), [id]);
   useEffect(() => { const s = isi?.c.sesi; if (!s) return; return s.dengar(() => { if (s.jejak.at(-1)?.t !== 'pilih') { simpan(); segarkan((n) => n + 1); } }); }, [isi, simpan]);
   useEffect(() => {
     const f = (): void => { if (document.visibilityState === 'hidden') { const x = ref.current; if (x) { const t = performance.now(); if (!x.catat.lulus) x.catat = { ...x.catat, aktifMs: x.catat.aktifMs + t - mulaiAktif.current }; mulaiAktif.current = t; if (x.c.sesi.jejak.length) simpan(true); } } else mulaiAktif.current = performance.now(); };
@@ -63,6 +66,6 @@ export function useTugas(tugas: Tugas, konteks: Percobaan['konteks'] = 'pelajara
     batalUlang: () => { if (lama) { c.batal(); pasang(lama); setLama(null); simpan(true); } },
     varianBaru: () => { const n = tugas.varian?.length ?? 0; if (n) { const v = catat.varian; baru(v === null ? 0 : (v + 1) % n); setLama(null); } },
     tunjukkanSolusi: () => { c.batal(); ubah({ hint: 5 }); lapor(false); const v = catat.varian, x = buka(siapkanBuku(tugas, v ?? undefined), { ...ref.current!.catat }); setLama({ c, catat: ref.current!.catat }); for (const a of tugas.solusi.aksi) x.c.sesi.jalankan(a); pasang(x); simpan(true); },
-    muatTerbaru: () => setPutar((n) => n + 1), simpanSekarang: () => simpan(true),
+    tutupKonflik: () => setKonflik(false), simpanSekarang: () => simpan(true),
   };
 }

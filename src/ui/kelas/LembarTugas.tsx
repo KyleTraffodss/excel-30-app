@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { pecahLembar, wajibArea } from '@/inti/alamat';
 import { tampil } from '@/inti/format';
 import { kunciSel } from '@/inti/mesin';
@@ -15,12 +15,12 @@ import { useTugas } from './useTugas';
 
 /** Satu tugas lembar kerja: kerjakan → periksa → umpan balik → perbaiki → lanjut. */
 export function LembarTugas({ tugas, alat, konteks, penjelasan, demo, onLanjut, teksLanjut = 'Lanjut' }: { tugas: Tugas; alat: IdAlat[]; konteks?: Percobaan['konteks']; penjelasan?: React.ReactNode; demo?: Pelajaran['demo'] | undefined; onLanjut: () => void; teksLanjut?: string }) {
-  const k = useTugas(tugas, konteks), [contoh, setContoh] = useState(false);
+  const k = useTugas(tugas, konteks), [contoh, setContoh] = useState(false), lulusPada = useRef(0);
   if (!k) return <Memuat />;
   const h = k.hasil, u = h?.utama, v = k.varian === null ? null : tugas.varian![k.varian]!, bukti = !k.lulus && k.segar && u?.bukti ? pecahLembar(u.bukti) : null;
   const umpan = (
     <>
-      {k.konflik && <Pesan jenis="peringatan" umumkan><p>Tugas ini juga diubah di tab lain.</p><div><Tombol onClick={k.muatTerbaru}>Muat versi terbaru</Tombol></div></Pesan>}
+      {k.konflik && <Pesan jenis="peringatan" umumkan><p>Tugas ini juga dikerjakan di tab lain. Versi terbarunya sudah dimuat; versi tab ini disimpan sebagai salinan.</p><div><Tombol onClick={k.tutupKonflik}>Mengerti</Tombol></div></Pesan>}
       {k.lulus ? <Pesan jenis="sukses" umumkan><strong>{k.hint >= 4 ? 'Benar, dengan bantuan.' : 'Benar.'}</strong><Teks>{tugas.solusi.alasan}</Teks>{tugas.prediksi && <Prediksi c={k.kendali} p={tugas.prediksi} />}</Pesan>
         : u && <Pesan jenis={h!.nilaiBenarCaraLain ? 'info' : 'peringatan'} umumkan className={k.segar ? '' : 'usang'}><Teks>{u.pesan}</Teks>{k.macet && <div className="deret">{demo && <Tombol onClick={() => setContoh(true)}>Lihat contoh lain</Tombol>}{tugas.varian && <Tombol onClick={k.varianBaru}>Coba soal serupa</Tombol>}</div>}</Pesan>}
       {!!h?.belumDinilai && <Pesan><p>{h.belumDinilai} bagian belum dinilai otomatis:</p>{h.cek.filter((x) => x.status === 'belumDinilai').map((x) => <Teks key={x.ke}>{x.pesan}</Teks>)}</Pesan>}
@@ -34,7 +34,7 @@ export function LembarTugas({ tugas, alat, konteks, penjelasan, demo, onLanjut, 
     <>
       <Bingkai laci={laci} umpan={adaUmpan ? umpan : null} perintah={<><p className="situasi">{(v?.situasi ?? tugas.situasi) && <Teks sebaris>{v?.situasi ?? tugas.situasi!}</Teks>}</p>{!v?.situasi && <h1 className="kalimat"><Teks sebaris>{tugas.perintah}</Teks></h1>}</>}
         grid={<RuangKerja kendali={k.kendali} alat={alat} label={tugas.judul} sorot={bukti ? [{ area: bukti.alamat, jenis: 'bukti', ...(bukti.lembar ? { lembar: bukti.lembar } : {}) }] : []} />}
-        aksi={<div className="deret kanan"><Tombol rupa="polos" ikon="lagi" className="ulangi" aria-label="Ulangi dari awal" onClick={k.ulangi}><span>Ulangi dari awal</span></Tombol>{k.lulus ? <Tombol rupa="utama" onClick={() => { k.simpanSekarang(); onLanjut(); }}>{teksLanjut}</Tombol> : <Tombol rupa="utama" onClick={k.periksa}>Periksa</Tombol>}</div>} />
+        aksi={<div className="deret kanan"><Tombol rupa="polos" ikon="lagi" className="ulangi" aria-label="Ulangi dari awal" onClick={k.ulangi}><span>Ulangi dari awal</span></Tombol>{k.lulus ? <Tombol key="lanjut" rupa="utama" onClick={(e) => { if (e.timeStamp - lulusPada.current < 700) return; k.simpanSekarang(); onLanjut(); }}>{teksLanjut}</Tombol> : <Tombol key="periksa" rupa="utama" onClick={(e) => { lulusPada.current = e.timeStamp; /* klik ganda tidak boleh langsung melompat ke tahap berikut */ k.periksa(); }}>Periksa</Tombol>}</div>} />
       {demo && <Dialog buka={contoh} judul="Contoh dengan data lain" onTutup={() => setContoh(false)} lebar><div className="demo-dialog">{contoh && <Demo demo={demo} teksSelesai="Kembali ke tugas" onSelesai={() => setContoh(false)} />}</div></Dialog>}
     </>
   );
