@@ -20,7 +20,7 @@ export function LembarTugas({ tugas, alat, konteks, penjelasan, demo, onLanjut, 
   const h = k.hasil, u = h?.utama, v = k.varian === null ? null : tugas.varian![k.varian]!, bukti = !k.lulus && k.segar && u?.bukti ? pecahLembar(u.bukti) : null;
   const umpan = (
     <>
-      {k.konflik && <Pesan jenis="peringatan" umumkan><p>Tugas ini juga dikerjakan di tab lain. Versi terbarunya sudah dimuat; versi tab ini disimpan sebagai salinan.</p><div><Tombol onClick={k.tutupKonflik}>Mengerti</Tombol></div></Pesan>}
+      {k.konflik && <Pesan jenis="peringatan" umumkan><p>Tugas ini juga dikerjakan di tab lain. Versi terbarunya sudah dimuat; perubahan di sini yang bentrok disimpan sebagai salinan.</p><div><Tombol onClick={k.tutupKonflik}>Mengerti</Tombol></div></Pesan>}
       {k.lulus ? <Pesan jenis="sukses" umumkan><strong>{k.hint >= 4 ? 'Benar, dengan bantuan.' : 'Benar.'}</strong><Teks>{tugas.solusi.alasan}</Teks>{tugas.prediksi && <Prediksi c={k.kendali} p={tugas.prediksi} />}</Pesan>
         : u && <Pesan jenis={h!.nilaiBenarCaraLain ? 'info' : 'peringatan'} umumkan className={k.segar ? '' : 'usang'}><Teks>{u.pesan}</Teks>{k.macet && <div className="deret">{demo && <Tombol onClick={() => setContoh(true)}>Lihat contoh lain</Tombol>}{tugas.varian && <Tombol onClick={k.varianBaru}>Coba soal serupa</Tombol>}</div>}</Pesan>}
       {!!h?.belumDinilai && <Pesan><p>{h.belumDinilai} bagian belum dinilai otomatis:</p>{h.cek.filter((x) => x.status === 'belumDinilai').map((x) => <Teks key={x.ke}>{x.pesan}</Teks>)}</Pesan>}

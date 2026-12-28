@@ -21,7 +21,7 @@ export default function Coba() {
   return (
     <div className="lembar-bebas">
       <div className="antara kepala-bebas"><h1>Lembar bebas</h1><div className="deret"><StatusSimpan />{lama ? <Tombol ikon="urungkan" onClick={() => { ganti(lama); setLama(null); }}>Kembalikan isi tadi</Tombol> : <Tombol ikon="lagi" onClick={() => { c.selesai(); setLama(c); ganti(new KendaliGrid(new Sesi(kosong(), { regional: r }))); }}>Kosongkan</Tombol>}</div></div>
-      {konflik && <Pesan jenis="peringatan" umumkan><p>Lembar ini juga diubah di tab lain. Versi terbarunya sudah dimuat; versi tab ini disimpan sebagai salinan.</p><div><Tombol onClick={() => setKonflik(false)}>Mengerti</Tombol></div></Pesan>}
+      {konflik && <Pesan jenis="peringatan" umumkan><p>Lembar ini juga diubah di tab lain. Versi terbarunya sudah dimuat; perubahan di sini yang bentrok disimpan sebagai salinan.</p><div><Tombol onClick={() => setKonflik(false)}>Mengerti</Tombol></div></Pesan>}
       <RuangKerja kendali={c} label="Lembar bebas" />
     </div>
   );
