@@ -24,3 +24,5 @@ Repo https://github.com/KyleTraffodss/excel-30-app bersifat publik atas keputusa
 Uji: `npx vitest run` → 120 lulus. Bug mayor yang ditemukan fuzz dan diperbaiki: undo setelah undo struktur menulis ke lembar yang salah.
 Tertunda: hari 2–30, pustaka fungsi belum dibandingkan dengan LibreOffice, pivot, CSV/XLSX, tutor/ulasan, offline, dataset, 100 tantangan, 10 simulasi, seluruh gate.
 Berikutnya: integrasikan UI, uji alur tamu di browser, lalu hari 2–7.
+
+**Temuan terbuka M-01 (minor):** fuzz diperluas (`FUZZ_BENIH=1000:200`) gagal di 1/200 benih (1032): bila beberapa siklus saling tumpang tindih, sel mana yang ditandai `#SIKLUS!` bisa berbeda setelah undo. Data tidak hilang. Perbaikan: tandai per komponen terhubung kuat.
