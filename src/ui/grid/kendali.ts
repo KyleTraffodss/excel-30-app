@@ -1,4 +1,4 @@
-import { alamat, didalam, beririsan, MAKS_BARIS, MAKS_KOLOM, namaArea, wajibArea, wajibTitik, kutipLembar, type Area, type Titik } from '@/inti/alamat';
+import { alamat, didalam, beririsan, hurufKolom, MAKS_BARIS, MAKS_KOLOM, namaArea, wajibArea, wajibTitik, kutipLembar, type Area, type Titik } from '@/inti/alamat';
 import type { Aksi, HasilAksi } from '@/inti/aksi';
 import { tampil } from '@/inti/format';
 import { keKanonik } from '@/inti/leksikal';
@@ -20,6 +20,7 @@ export interface Suntingan {
   /** rujukan yang baru ditunjuk dan masih bisa ditarik */ tunjuk: { dari: number; sampai: number; lembar: string; jangkar: Titik; ujung: Titik } | null;
   galat: string | null;
 }
+export type NamaDialog = 'warna' | 'batas' | 'lebar' | 'tinggi' | 'urut' | 'tabel' | 'validasi' | 'cari' | 'lembarNama';
 export interface Salinan { lembar: string; area: string; potong: boolean; tsv: string }
 const MAKS_BARIS_UI = 100_000, MAKS_KOLOM_UI = 702;
 const jepit = (x: number, a: number, z: number): number => Math.max(a, Math.min(z, x));
@@ -35,6 +36,7 @@ export class KendaliGrid {
   /** naik setiap kali grid harus mengambil fokus */ mintaFokus = 0;
   /** naik setiap kali kolom ketik harus mengambil fokus dan memasang kursor */ mintaKursor = 0;
   bacaSaja = false;
+  dialog: NamaDialog | null = null;
   versi = 0;
   private pendengar = new Set<() => void>();
   private kolomTab: number | null = null;
@@ -42,6 +44,7 @@ export class KendaliGrid {
   private saranDitutup = '';
   constructor(readonly sesi: Sesi) {}
   dengar = (f: () => void): (() => void) => { this.pendengar.add(f); return () => { this.pendengar.delete(f); }; };
+  dengarSesi = (f: () => void): (() => void) => this.sesi.dengar(f);
   kabari(): void { this.versi++; this.pendengar.forEach((f) => f()); }
 
   get l(): LembarKerja { return this.sesi.lembar; }
@@ -58,6 +61,7 @@ export class KendaliGrid {
     this.kabari(); return h;
   }
   info(teks: string): void { this.pesan = { teks, jenis: 'info' }; this.kabari(); }
+  bukaDialog(d: NamaDialog | null): void { this.dialog = d; if (!d) this.mintaFokus++; this.kabari(); }
   tutupPesan(): void { this.pesan = null; this.kabari(); }
 
   // ---------- pemilihan ----------
@@ -156,6 +160,7 @@ export class KendaliGrid {
     }
     this.sunting = null; this.saran = null; this.pulang(s); if (arah) this.pindahTab(arah); this.mintaFokus++; this.kabari(); return true;
   }
+  ubahMode(m?: 'masuk' | 'sunting'): void { const s = this.sunting; if (s) { this.sunting = { ...s, mode: m ?? (s.mode === 'masuk' ? 'sunting' : 'masuk') }; this.kabari(); } }
   f4(): void { const s = this.sunting; if (!s) return; const h = siklusDolar(s.teks, s.awal, this.sesi.regional); if (h) this.ubahTeks({ teks: h.teks, awal: h.akhir, akhir: h.akhir, tunjuk: s.tunjuk ? { ...s.tunjuk, dari: h.awal, sampai: h.akhir } : null }); }
   /** `$` di bilah bantu: siklus bila kursor pada rujukan, selain itu sisipkan. */
   dolar(): void { const s = this.sunting; if (s && siklusDolar(s.teks, s.awal, this.sesi.regional)) this.f4(); else this.sisip('$'); }
@@ -233,6 +238,11 @@ export class KendaliGrid {
       if (a.k1 > 0 && isi(a.b1, a.k1 - 1, a.b2, a.k1 - 1)) { a.k1--; ubah = true; } if (a.k2 < l.maksK && isi(a.b1, a.k2 + 1, a.b2, a.k2 + 1)) { a.k2++; ubah = true; }
     }
     return a;
+  }
+  /** Pas-kan lebar kolom ke isi terpanjang. */
+  pasLebar(k: number, ukur: (teks: string) => number): void {
+    let w = 0; for (const [q, s] of this.l.sel) if (q % MAKS_KOLOM === k) w = Math.max(w, ukur(tampil(s.v, s.g?.fmt, this.sesi.regional)) * (s.g?.tebal ? 1.08 : 1));
+    if (w) this.jalankan({ t: 'lebarKolom', kolom: hurufKolom(k), px: Math.ceil(w) + 16 });
   }
   validasiAktif(): Validasi | undefined { const t = this.aktif; return validasiDi(this.l, t.b, t.k); }
 }
