@@ -1,4 +1,4 @@
-import type { FormatBersyarat, Gaya, Grafik, Pivot, Slicer, SyaratFilter, Validasi } from './model';
+import type { BukuJSON, FormatBersyarat, Gaya, Grafik, Pivot, Slicer, SyaratFilter, Validasi } from './model';
 
 /**
  * Satu-satunya cara mengubah buku kerja. Dipakai bersama oleh grid, demo, solusi, contoh keliru, dan penilai.
@@ -7,6 +7,7 @@ import type { FormatBersyarat, Gaya, Grafik, Pivot, Slicer, SyaratFilter, Valida
  */
 export type Aksi = { lembar?: string } & (
   | { t: 'pilih'; di: string }
+  | { t: 'imporBuku'; buku: BukuJSON }
   | { t: 'isi'; di: string; ketik: string; lokal?: boolean }
   | { t: 'isiBanyak'; di: string; baris: string[][]; lokal?: boolean }
   | { t: 'hapusIsi'; di: string }

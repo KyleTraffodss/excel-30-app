@@ -126,6 +126,12 @@ export class Sesi {
 
   private kerjakan(a: Aksi, l: LembarKerja): string | undefined {
     switch (a.t) {
+      case 'imporBuku': {
+        if (!a.buku.lembar.length) throw new Ditolak('Buku ini tidak memiliki lembar.');
+        this.muat(a.buku);
+        this.pilihan = { lembar: this.lembar.nama, di: 'A1', area: 'A1' };
+        return;
+      }
       case 'pilih': { const r = wajibArea(a.di), t = uraiAlamat(a.di.split(':')[0]!) ?? { b: r.b1, k: r.k1 }; this.pilihan = { lembar: l.nama, di: alamat(t.b, t.k), area: namaArea(r) }; return; }
       case 'isi': { const t = this.titikAktif(l, a.di); const c = this.isiSel(l, t.b, t.k, a.ketik, a.lokal ?? false); this.perluasTabel(l, t.b, t.k); return c; }
       case 'isiBanyak': { const t = wajibTitik(a.di); let c: string | undefined; a.baris.forEach((r, i) => r.forEach((s, j) => { c = this.isiSel(l, t.b + i, t.k + j, s, a.lokal ?? false) ?? c; })); a.baris.forEach((_, i) => this.perluasTabel(l, t.b + i, t.k)); return c; }
@@ -263,7 +269,7 @@ export class Sesi {
     }
   }
 }
-const STRUKTUR = new Set<Aksi['t']>(['sisipBaris', 'hapusBaris', 'sisipKolom', 'hapusKolom', 'lembarBaru', 'lembarNama', 'lembarHapus', 'namai']);
+const STRUKTUR = new Set<Aksi['t']>(['sisipBaris', 'hapusBaris', 'sisipKolom', 'hapusKolom', 'lembarBaru', 'lembarNama', 'lembarHapus', 'namai', 'imporBuku']);
 function potret(s: Sel | undefined): Potret { if (!s) return null; const p: Exclude<Potret, null> = { v: s.f !== undefined ? null : s.v }; if (s.f !== undefined) p.f = s.f; if (s.g) p.g = s.g; return p; }
 
 /** Pembuat buku ringkas untuk konten: `{ Kios: { A1: 'Barang', B2: 8000, B3: '=B2*2' } }` */

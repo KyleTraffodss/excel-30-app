@@ -5,12 +5,20 @@ import { keTeks } from '@/inti/nilai';
 import { LEBAR_BAWAAN } from '@/penilai/cek';
 import { Dialog, Tombol } from '../komponen/dasar';
 import type { KendaliGrid } from './kendali';
+import { DialogPivot, DialogGrafik, DialogSlicer, DialogSorot, DialogNama } from './Analisis';
+import { DialogBerkas } from './DialogBerkas';
 
 const WARNA = [['Hitam', '#22282a'], ['Merah', '#a8321f'], ['Jingga', '#9a5a00'], ['Hijau', '#0b6e4f'], ['Biru', '#1c5fc4'], ['Ungu', '#7a3fb0']] as const;
 const LATAR = [['Kuning', '#fff2b8'], ['Hijau muda', '#d6f0e1'], ['Biru muda', '#dbe8fb'], ['Merah muda', '#fbdcd4'], ['Abu-abu', '#e6e4dc'], ['Hijau tua', '#0b6e4f']] as const;
 export function DialogGrid({ c }: { c: KendaliGrid }) {
   const tutup = (): void => c.bukaDialog(null);
   switch (c.dialog) {
+    case 'pivot': return <DialogPivot c={c} />;
+    case 'berkas': return <DialogBerkas c={c} />;
+    case 'grafik': return <DialogGrafik c={c} />;
+    case 'slicer': return <DialogSlicer c={c} />;
+    case 'sorot': return <DialogSorot c={c} />;
+    case 'nama': return <DialogNama c={c} />;
     case 'warna': return <Bingkai judul="Warna" c={c}><Warna c={c} /></Bingkai>;
     case 'batas': return <Bingkai judul="Garis tepi" c={c}><div className="deret">{([['Semua sisi', { atas: true, bawah: true, kiri: true, kanan: true }], ['Bawah saja', { bawah: true }], ['Atas saja', { atas: true }], ['Tanpa garis', { atas: false, bawah: false, kiri: false, kanan: false }]] as const).map(([n, batas]) => <Tombol key={n} onClick={() => { c.gaya({ batas }); tutup(); }}>{n}</Tombol>)}</div></Bingkai>;
     case 'lebar': return <Ukuran c={c} sumbu="kolom" />;

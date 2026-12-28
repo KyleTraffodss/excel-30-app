@@ -20,7 +20,8 @@ export interface Suntingan {
   /** rujukan yang baru ditunjuk dan masih bisa ditarik */ tunjuk: { dari: number; sampai: number; lembar: string; jangkar: Titik; ujung: Titik } | null;
   galat: string | null;
 }
-export type NamaDialog = 'warna' | 'batas' | 'lebar' | 'tinggi' | 'urut' | 'tabel' | 'validasi' | 'cari' | 'lembarNama';
+export type NamaDialog = 'warna' | 'batas' | 'lebar' | 'tinggi' | 'urut' | 'tabel' | 'validasi' | 'cari' | 'lembarNama'
+  | 'pivot' | 'grafik' | 'slicer' | 'sorot' | 'berkas' | 'nama';
 export interface Salinan { lembar: string; area: string; potong: boolean; tsv: string }
 const MAKS_BARIS_UI = 100_000, MAKS_KOLOM_UI = 702;
 const jepit = (x: number, a: number, z: number): number => Math.max(a, Math.min(z, x));

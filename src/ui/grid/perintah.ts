@@ -3,10 +3,19 @@ import type { NamaIkon } from '../komponen/ikon';
 import type { KendaliGrid } from './kendali';
 
 /** Kelompok alat; kelas menampilkan sebagian supaya pemula tidak kewalahan. */
-export type IdAlat = 'klip' | 'teks' | 'angka' | 'rata' | 'warna' | 'isi' | 'ukuran' | 'struktur' | 'data' | 'lembar' | 'cari';
-export const SEMUA_ALAT: IdAlat[] = ['klip', 'teks', 'angka', 'rata', 'warna', 'isi', 'ukuran', 'struktur', 'data', 'lembar', 'cari'];
+export type IdAlat = 'klip' | 'teks' | 'angka' | 'rata' | 'warna' | 'isi' | 'ukuran' | 'struktur' | 'data' | 'lembar' | 'cari' | 'analisis';
+export const SEMUA_ALAT: IdAlat[] = ['analisis', 'klip', 'teks', 'angka', 'rata', 'warna', 'isi', 'ukuran', 'struktur', 'data', 'lembar', 'cari'];
 /** Alat yang sudah dikenalkan sampai hari tertentu. */
-export function alatHari(hari: number): IdAlat[] { const o: IdAlat[] = ['lembar']; if (hari >= 2) o.push('klip', 'ukuran', 'isi'); if (hari >= 4) o.push('teks', 'angka', 'rata', 'warna', 'struktur'); if (hari >= 13) o.push('cari'); if (hari >= 22) o.push('data'); return o; }
+export function alatHari(hari: number): IdAlat[] {
+  const o: IdAlat[] = ['lembar'];
+  if (hari >= 2) o.push('klip', 'ukuran', 'isi');
+  if (hari >= 3) o.push('angka');
+  if (hari >= 4) o.push('teks', 'rata', 'warna', 'struktur');
+  if (hari >= 8) o.push('data');
+  if (hari >= 13) o.push('cari');
+  if (hari >= 4) o.unshift('analisis');
+  return o;
+}
 
 export interface Perintah { label: string; ikon: NamaIkon; pintas?: string; jalan: (c: KendaliGrid) => void; konteks?: boolean; tanpaFokus?: boolean }
 /** Salin/tempel lewat tombol: papan klip sistem bila diizinkan, selain itu papan klip internal. */
@@ -31,6 +40,15 @@ export const PERINTAH: Record<IdAlat, { judul: string; isi: Perintah[] }> = {
   data: { judul: 'Data', isi: [{ label: 'Urutkan naik', ikon: 'urutNaik', jalan: (c) => urutkan(c, 'naik') }, { label: 'Urutkan turun', ikon: 'urutTurun', jalan: (c) => urutkan(c, 'turun') }, { label: 'Urutkan bertingkat…', ikon: 'urutNaik', jalan: dialog('urut'), tanpaFokus: true },
     { label: 'Pasang atau lepas saringan', ikon: 'saring', jalan: (c) => c.jalankan(c.l.meta.filter ? { t: 'filterMati' } : { t: 'filter', di: namaArea(c.areaData()), syarat: {} }) }, { label: 'Tampilkan semua baris', ikon: 'saring', jalan: (c) => c.jalankan({ t: 'filterReset' }) }, { label: 'Jadikan tabel…', ikon: 'tabel', jalan: dialog('tabel'), tanpaFokus: true }, { label: 'Aturan isian…', ikon: 'daftar', jalan: dialog('validasi'), tanpaFokus: true }] },
   lembar: { judul: 'Lembar', isi: [] },
+  analisis: { judul: 'Berkas dan analisis', isi: [
+    { label: 'Impor atau ekspor CSV / XLSX…', ikon: 'tempel', jalan: dialog('berkas'), tanpaFokus: true },
+    { label: 'Beri nama rentang…', ikon: 'daftar', jalan: dialog('nama'), tanpaFokus: true },
+    { label: 'Format bersyarat…', ikon: 'isian', jalan: dialog('sorot'), tanpaFokus: true },
+    { label: 'PivotTable…', ikon: 'tabel', jalan: dialog('pivot'), tanpaFokus: true },
+    { label: 'Segarkan semua pivot', ikon: 'ulangi', jalan: (c) => { if (c.jalankan({ t: 'segarkan' }).ok) c.info('Pivot disegarkan.'); } },
+    { label: 'Grafik dan PivotChart…', ikon: 'layar', jalan: dialog('grafik'), tanpaFokus: true },
+    { label: 'Penyaring pivot (Slicer)…', ikon: 'saring', jalan: dialog('slicer'), tanpaFokus: true }
+  ] },
   cari: { judul: 'Cari', isi: [{ label: 'Cari dan ganti…', ikon: 'cari', jalan: dialog('cari'), tanpaFokus: true }] },
 };
 export const FORMAT_ANGKA: { nama: string; fmt: string }[] = [{ nama: 'Umum', fmt: '' }, { nama: 'Angka', fmt: '#,##0' }, { nama: 'Dua desimal', fmt: '#,##0.00' }, { nama: 'Rupiah', fmt: '"Rp"#,##0' }, { nama: 'Persen', fmt: '0%' }, { nama: 'Persen, 1 desimal', fmt: '0.0%' }, { nama: 'Tanggal', fmt: 'dd/mm/yyyy' }, { nama: 'Tanggal panjang', fmt: 'd mmmm yyyy' }, { nama: 'Teks', fmt: '@' }];
