@@ -42,7 +42,7 @@ export function Pita({ c, alat }: P & { alat: IdAlat[] }) {
   const [tebal, miring, garis] = PERINTAH.teks.isi, fmt = FORMAT_ANGKA.find((f) => f.fmt === (g.fmt ?? ''))?.nama ?? 'Khusus', lain = alat.filter((a) => PERINTAH[a].isi.length);
   return (
     <div className="pita" role="toolbar" aria-label="Alat lembar kerja">
-      <button type="button" className="alat" aria-label="Urungkan" title="Urungkan (Ctrl+Z)" disabled={!c.sesi.bisaUrung} onClick={jalan(() => c.jalankan({ t: 'urungkan' }))}><Ikon nama="urungkan" /></button>
+      <button type="button" className={ada('klip') ? 'alat' : 'alat berteks tanpa-garis'} aria-label="Batalkan" title="Batalkan (Ctrl+Z)" disabled={!c.sesi.bisaUrung} onClick={jalan(() => c.jalankan({ t: 'urungkan' }))}><Ikon nama="urungkan" />{!ada('klip') && 'Batalkan'}</button>
       <button type="button" className="alat" aria-label="Ulangi" title="Ulangi (Ctrl+Y)" disabled={!c.sesi.bisaUlang} onClick={jalan(() => c.jalankan({ t: 'ulangi' }))}><Ikon nama="ulangi" /></button>
       {ada('klip') && <span className="kelompok lega"><T p={PERINTAH.klip.isi[1]!} /><T p={PERINTAH.klip.isi[2]!} /></span>}
       {ada('teks') && <span className="kelompok"><T p={tebal!} tekan={!!g.tebal} /><span className="lega"><T p={miring!} tekan={!!g.miring} /><T p={garis!} tekan={!!g.garisBawah} /></span></span>}
@@ -92,7 +92,7 @@ export function TabLembar({ c, bisaUbah }: P & { bisaUbah: boolean }) {
         {semua.map((l) => <button type="button" role="tab" key={l.id} aria-selected={l === c.l} tabIndex={l === c.l ? 0 : -1} {...tahan} onClick={(e) => { if (l === c.l && bisaUbah && !c.sunting && e.detail === 0) setMenu(dekat(e.currentTarget)); else if (!c.sunting || c.bisaTunjuk || c.selesai()) c.lembarKe(l.nama); }} onDoubleClick={() => { if (bisaUbah) c.bukaDialog('lembarNama'); }}>{l.nama}</button>)}
       </div>
       {bisaUbah && <><button type="button" className="alat" aria-label="Tambah lembar" title="Tambah lembar" onClick={baru}><Ikon nama="plus" /></button><button type="button" className="alat" aria-label={`Atur lembar ${c.l.nama}`} title="Atur lembar" aria-haspopup="menu" onClick={(e) => { if (c.selesai()) setMenu(dekat(e.currentTarget)); }}><Ikon nama="lainnya" /></button></>}
-      {menu && <Menu di={menu} label={`Lembar ${c.l.nama}`} onTutup={() => setMenu(null)}><div className="menu-kelompok"><button type="button" role="menuitem" onClick={() => { setMenu(null); c.bukaDialog('lembarNama'); }}><span>Ganti nama</span></button><button type="button" role="menuitem" disabled={semua.length < 2} onClick={() => { setMenu(null); const n = c.l.nama; if (c.jalankan({ t: 'lembarHapus', nama: n }).ok) c.info(`Lembar ${n} dihapus. Tekan Urungkan untuk mengembalikan.`); }}><span>Hapus lembar</span></button></div></Menu>}
+      {menu && <Menu di={menu} label={`Lembar ${c.l.nama}`} onTutup={() => setMenu(null)}><div className="menu-kelompok"><button type="button" role="menuitem" onClick={() => { setMenu(null); c.bukaDialog('lembarNama'); }}><span>Ganti nama</span></button><button type="button" role="menuitem" disabled={semua.length < 2} onClick={() => { setMenu(null); const n = c.l.nama; if (c.jalankan({ t: 'lembarHapus', nama: n }).ok) c.info(`Lembar ${n} dihapus. Tekan Batalkan untuk mengembalikan.`); }}><span>Hapus lembar</span></button></div></Menu>}
     </div>
   );
 }

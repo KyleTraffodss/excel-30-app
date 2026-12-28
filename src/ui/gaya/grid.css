@@ -72,3 +72,4 @@
 .contoh-warna { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--j2); align-items: center; } .contoh-warna legend { font-weight: 550; margin-bottom: var(--j2); } .contoh-warna > button:not(.tombol) { width: 44px; height: 44px; border-radius: var(--r); border: 1px solid var(--garis-kuat); cursor: pointer; } .contoh-warna > [aria-pressed="true"] { outline: 3px solid var(--fokus); outline-offset: 2px; }
 @media (pointer: coarse) { .menu-kelompok button { min-height: 44px; } .menu-kelompok kbd { display: none; } .menu-saring .pilihan { min-height: 44px; } }
 @media (max-width: 600px) { .menu { left: 0; right: 0; top: auto; bottom: 0; max-width: none; max-height: 70dvh; border-radius: 14px 14px 0 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); box-shadow: 0 0 0 100vmax rgb(12 16 17 / .4); } }
+.alat.tanpa-garis { border-color: transparent; }
