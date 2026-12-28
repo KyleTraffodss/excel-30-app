@@ -156,8 +156,18 @@ export class Sesi {
       case 'formatBersyarat': if (a.aturan.aturan.jenis === 'rumus') urai(a.aturan.aturan.rumus); this.meta(l, { cf: [...l.meta.cf, a.aturan] }); return;
       case 'hapusFormatBersyarat': { const r = a.di ? wajibArea(a.di) : null; this.meta(l, { cf: r ? l.meta.cf.filter((c) => !beririsan(wajibArea(c.di), r)) : [] }); return; }
       case 'namai': if (!/^[A-Za-z_][\w.]*$/.test(a.nama) || uraiArea(a.nama)) throw new Ditolak('Nama diawali huruf, tanpa spasi, dan tidak mirip alamat sel.'); urai(a.rumus); this.mesin.nama.set(a.nama.toLowerCase(), a.rumus); return;
-      case 'pivot': { if (l.meta.pivot.some((p) => p.id === a.pivot.id)) throw new Ditolak('ID pivot sudah dipakai.'); this.meta(l, { pivot: [...l.meta.pivot, a.pivot] }); segarkanPivot(this, l, a.pivot.id, Ditolak); return; }
-      case 'pivotUbah': this.meta(l, { pivot: l.meta.pivot.map((p) => (p.id === a.id ? { ...p, ...a.ubah } : p)) }); tataPivot(this, l, a.id, Ditolak); return;
+      case 'pivot': {
+        if (this.mesin.lembar.some((x) => x.meta.pivot.some((p) => p.id === a.pivot.id))) throw new Ditolak('ID pivot sudah dipakai.');
+        this.meta(l, { pivot: [...l.meta.pivot, { ...a.pivot, area: undefined, tembolok: undefined }] });
+        segarkanPivot(this, l, a.pivot.id, Ditolak);
+        return;
+      }
+      case 'pivotUbah': {
+        this.meta(l, { pivot: l.meta.pivot.map((p) => p.id === a.id ? { ...p, ...a.ubah } : p) });
+        if (a.ubah.sumber !== undefined) segarkanPivot(this, l, a.id, Ditolak);
+        else tataPivot(this, l, a.id, Ditolak);
+        return;
+      }
       case 'pivotHapus': { const p = l.meta.pivot.find((x) => x.id === a.id); if (p?.area) this.tiapIsi(l, wajibArea(p.area), (b, k) => this.tulis(l, b, k, { v: null, g: undefined }), true); this.meta(l, { pivot: l.meta.pivot.filter((x) => x.id !== a.id) }); return; }
       case 'segarkan': for (const x of a.lembar !== undefined || a.id ? [l] : this.mesin.lembar) for (const p of x.meta.pivot) if (!a.id || p.id === a.id) segarkanPivot(this, x, p.id, Ditolak); return;
       case 'grafik': this.meta(l, { grafik: [...l.meta.grafik.filter((g) => g.id !== a.grafik.id), a.grafik] }); return;

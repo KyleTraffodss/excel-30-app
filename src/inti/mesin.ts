@@ -55,7 +55,6 @@ export class Mesin {
   private depSel = new Map<number, Set<number>>();
   private depArea = new Map<number, Map<string, { area: Area; oleh: Set<number> }>>();
   private asal = new Map<number, { sel: number[]; area: [number, string][] }>();
-  private proses: number[] = [];
   private setProses = new Set<number>();
   private bersih = new Set<string>();
   private tembolok = new Map<string, Larik>();
@@ -163,37 +162,61 @@ export class Mesin {
         if (t.length) { this.bersih.clear(); this.tembolok.clear(); }
         for (const { lembar, area } of t) this.rambat(selArea(lembar, area));
       }
-    } finally { this.proses = []; this.setProses.clear(); this.bersih.clear(); this.tembolok.clear(); this.versi++; }
+    } finally { this.setProses.clear(); this.bersih.clear(); this.tembolok.clear(); this.versi++; }
   }
   get tertunda(): number { return this.kotor.size; }
 
-  /** Evaluasi g beserta seluruh pendahulu statisnya memakai tumpukan eksplisit (aman untuk rantai panjang). */
+  /** Tarjan iteratif. Jangan lepaskan satu siklus sebelum seluruh komponen
+   * selesai, sebab cabang berikutnya bisa kembali ke simpul siklus itu. */
   private pastikan(g0: number): void {
-    const tumpukan: { g: number; dep: number[] | null }[] = [{ g: g0, dep: null }];
-    const dasar = this.proses.length;
+    const tumpukan: { g: number; dep: number[]; awal: number; rendah: number; sendiri: boolean }[] = [];
+    const aktif: number[] = [], nomor = new Map<number, number>();
+    const masuk = (g: number): void => {
+      const awal = aktif.length;
+      this.setProses.add(g);
+      nomor.set(g, awal);
+      aktif.push(g);
+      tumpukan.push({ g, dep: this.pendahuluKotor(g), awal, rendah: awal, sendiri: false });
+    };
+    masuk(g0);
     while (tumpukan.length) {
       const f = tumpukan.at(-1)!;
-      if (f.dep === null) {
-        if (!this.kotor.has(f.g)) { tumpukan.pop(); continue; }
-        this.proses.push(f.g); this.setProses.add(f.g);
-        f.dep = this.pendahuluKotor(f.g);
-      }
       const d = f.dep.pop();
       if (d !== undefined) {
         if (!this.kotor.has(d)) continue;
-        if (this.setProses.has(d)) { this.tandaiSiklus(d); continue; }
-        tumpukan.push({ g: d, dep: null }); continue;
+        const n = nomor.get(d);
+        if (n !== undefined) {
+          f.rendah = Math.min(f.rendah, n);
+          if (d === f.g) f.sendiri = true;
+        } else if (!this.setProses.has(d)) masuk(d);
+        continue;
       }
-      if (this.kotor.has(f.g)) this.evaluasi(f.g);
-      tumpukan.pop(); this.setProses.delete(f.g); this.proses.pop();
+      tumpukan.pop();
+      const induk = tumpukan.at(-1);
+      if (induk) induk.rendah = Math.min(induk.rendah, f.rendah);
+      if (f.rendah !== f.awal) continue;
+      if (f.sendiri || aktif.length > f.awal + 1) this.tandaiSiklus(aktif.slice(f.awal));
+      else this.evaluasi(f.g);
+      while (aktif.length > f.awal) {
+        const g = aktif.pop()!;
+        nomor.delete(g);
+        this.setProses.delete(g);
+      }
     }
-    this.proses.length = dasar;
   }
-  private tandaiSiklus(d: number): void {
-    const i = this.proses.indexOf(d);
-    const lingkar = this.proses.slice(i);
-    const rinci = lingkar.map((g) => alamat(barisDari(g % KL), kolomDari(g % KL))).join(' → ');
-    for (const g of lingkar) { const s = this.lembarId(Math.floor(g / KL))?.sel.get(g % KL); if (s) s.v = galat('#SIKLUS!', `Rumus memutar ke dirinya sendiri: ${rinci} → ${alamat(barisDari(d % KL), kolomDari(d % KL))}.`); this.kotor.delete(g); }
+  private tandaiSiklus(lingkar: number[]): void {
+    const rinci = lingkar.sort((a, b) => a - b).slice(0, 12).map((g) => {
+      const l = this.lembarId(Math.floor(g / KL));
+      return (this.lembar.length > 1 ? l!.nama + '!' : '') + alamat(barisDari(g % KL), kolomDari(g % KL));
+    }).join(', ');
+    const pesan = `Rumus memutar ke dirinya sendiri. Sel yang terlibat: ${rinci}${lingkar.length > 12 ? ', …' : ''}.`;
+    for (const g of lingkar) {
+      const l = this.lembarId(Math.floor(g / KL))!, q = g % KL;
+      this.hapusTumpah(l, q);
+      this.terhalang.delete(g);
+      l.sel.get(q)!.v = galat('#SIKLUS!', pesan);
+      this.kotor.delete(g);
+    }
   }
   private pendahuluKotor(g: number): number[] {
     const a = this.asal.get(g), out: number[] = [];
