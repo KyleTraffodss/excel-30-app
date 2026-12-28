@@ -176,7 +176,7 @@ export class Sesi {
   private salin(l: LembarKerja, a: Extract<Aksi, { t: 'salin' | 'potong' }>): undefined {
     const s = wajibArea(a.dari), t0 = wajibArea(a.ke), T = a.lembarTujuan === undefined ? l : this.cari(a.lembarTujuan); const B = s.b2 - s.b1 + 1, K = s.k2 - s.k1 + 1;
     if (B * K > 200_000) throw new Ditolak('Area salinan terlalu besar.');
-    const data: Potret[][] = []; for (let b = s.b1; b <= s.b2; b++) { const r: Potret[] = []; for (let k = s.k1; k <= s.k2; k++) { const x = potret(l.sel.get(kunciSel(b, k))); r.push(x ?? (l.nilai(b, k) === null ? null : { v: l.nilai(b, k) })); if (x && x.f === undefined && x.v === null && l.nilai(b, k) !== null) x.v = l.nilai(b, k); } data.push(r); }
+    const data: Potret[][] = []; for (let b = s.b1; b <= s.b2; b++) { const r: Potret[] = []; for (let k = s.k1; k <= s.k2; k++) { const x = potret(l.sel.get(kunciSel(b, k))); r.push(x ?? (l.nilai(b, k) === null ? null : { v: l.nilai(b, k) })); if (x && x.v === null) x.v = l.nilai(b, k); } data.push(r); }
     const potong = a.t === 'potong'; const tb = t0.b2 - t0.b1 + 1, tk = t0.k2 - t0.k1 + 1; const nb = !potong && tb % B === 0 ? tb / B : 1, nk = !potong && tk % K === 0 ? tk / K : 1;
     if (potong) this.tiapIsi(l, s, (b, k) => this.tulis(l, b, k, { v: null, g: undefined }), true);
     const mode = a.t === 'salin' ? a.hanya : undefined;
