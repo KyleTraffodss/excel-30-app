@@ -51,7 +51,7 @@ export function diagnosaNilai(k: Ktx, d: Bahan): Penjelasan {
   // 3. Galat menjelaskan dirinya sendiri.
   if (apakahGalat(v)) return diagnosaGalat(k, d, p, v, ru, ast);
   if (!ru) return diagnosaTetap(d, p, v, harap, j, kt);
-  const la = d.acuan?.mesin.cariLembar(l.nama); const ra = la && rumusDi(la, p.b, p.k), aa = ra && uraiAman(ra.f);
+  const la = d.acuan?.mesin.cariLembar(l.nama); const ra = la && (rumusDi(la, p.b, p.k) ?? (d.salah.length ? null : rumusDi(la, d.a.b1, d.a.k1))), aa = ra && uraiAman(ra.f);
   if (ast) { const x = diagnosaRumus(k, d, p, v, harap, ru, ast, la && ra && aa ? { l: la, r: ra, ast: aa } : null, j, kt); if (x) return x; }
   // 4. Bentuk hasil.
   if (harap === null) return j(v === 0 || v === '' ? 'kosong-vs-nol' : 'nilai-salah', v === '' ? `\`${n}\` berisi teks kosong, bukan benar-benar kosong. Periksa bagian \`""\` di rumusnya.` : `\`${n}\` seharusnya kosong, tetapi berisi ${kt(v)}. Periksa batas area hasilnya.`);
