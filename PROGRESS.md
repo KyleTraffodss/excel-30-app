@@ -26,3 +26,11 @@ Tertunda: hari 2–30, pustaka fungsi belum dibandingkan dengan LibreOffice, piv
 Berikutnya: integrasikan UI, uji alur tamu di browser, lalu hari 2–7.
 
 **Temuan terbuka M-01 (minor):** fuzz diperluas (`FUZZ_BENIH=1000:200`) gagal di 1/200 benih (1032): bila beberapa siklus saling tumpang tindih, sel mana yang ditandai `#SIKLUS!` bisa berbeda setelah undo. Data tidak hilang. Perbaikan: tandai per komponen terhubung kuat.
+
+## Checkpoint 2 (28 Des 2026): alur pertama terbukti di browser
+- `node skrip/e2e.mjs` 6/6 lulus (Chromium, ±5 detik): tamu → salah di B1 → pesan spesifik → Batalkan → benar → browser ditutup → dibuka lagi → lanjut, pada 360×800, 390×844, 768×1024, 1366×768; seluruh tugas pelajaran 2–5 + bukti hari 1; SUM 50000 → 67000 setelah B6 diubah (lembar bebas). Tanpa galat konsol, permintaan luar, atau halaman melebar.
+- `npx vitest run` 153/153. Tangkapan layar: `bukti/ui-g1/`.
+- BELUM DIUJI: HP fisik dan keyboard virtual asli, pembaca layar, Firefox/Safari, axe, uji performa di browser. BLOCKED: Excel asli.
+- Keterbatasan: tanpa UI grafik/pivot/slicer/format bersyarat; sel aktif kembali ke awal setelah refresh.
+- Subagent: gelombang 1 selesai, tidak ada yang berjalan.
+- Berikutnya: hari 2–7 (termasuk SUM hari 6 dan Proyek 1), lalu tutor/ulasan dan offline, lalu pivot dan hari 8–28.

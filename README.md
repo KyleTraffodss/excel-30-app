@@ -2,16 +2,16 @@
 
 Website belajar Excel berbahasa Indonesia untuk pemula total: 30 hari, latihan langsung di lembar kerja, tanpa akun.
 
-> **Status: dalam pengembangan, belum siap dipakai belajar.** Kemajuan, hasil uji, dan bug terbuka dicatat di [PROGRESS.md](PROGRESS.md).
+> **Status: dalam pengembangan. Hari 1 sudah bisa dicoba, hari 2–30 belum ada.** Kemajuan, hasil uji, dan bug terbuka dicatat di [PROGRESS.md](PROGRESS.md).
 
 | Bagian | Status |
 |---|---|
 | Mesin spreadsheet (rumus, tumpahan, tabel, undo) | Jalan, teruji otomatis |
 | Penilai jawaban dengan umpan balik spesifik | Jalan, teruji otomatis |
-| Penyimpanan lokal dan cadangan | Jalan, belum diuji di browser |
+| Penyimpanan lokal dan cadangan | Jalan, teruji di Chromium |
 | Materi | Hari 1 dari 30 |
 | Ujian akhir: penilai dan server | Jalan, teruji otomatis; halamannya belum ada |
-| Tampilan kelas | Sedang dikerjakan |
+| Kelas, beranda, peta, lembar bebas | Jalan, teruji di Chromium (HP, tablet, desktop) |
 | Tutor, ulasan, offline, impor/ekspor Excel | Belum ada |
 
 ## Menjalankan
@@ -25,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-Buka alamat yang muncul di terminal. Selama tampilan masih dikerjakan, halaman bisa belum lengkap.
+Buka alamat yang muncul di terminal, lalu tekan **Mulai dari nol**. Baru hari 1 yang bisa dipelajari.
 
 ## Memeriksa
 
@@ -33,6 +33,7 @@ Buka alamat yang muncul di terminal. Selama tampilan masih dikerjakan, halaman b
 npm test            # semua tes unit dan fuzz
 npm run typecheck   # pemeriksaan tipe
 npm run lint
+npm run build && npm run e2e   # uji browser, butuh Playwright terpasang global
 ```
 
 ## Susunan folder
