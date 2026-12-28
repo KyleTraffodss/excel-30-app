@@ -10,7 +10,8 @@ Website belajar Excel berbahasa Indonesia untuk pemula total: 30 hari, latihan l
 | Penilai jawaban dengan umpan balik spesifik | Jalan, teruji otomatis |
 | Penyimpanan lokal dan cadangan | Jalan, belum diuji di browser |
 | Materi | Hari 1 dari 30 |
-| Tampilan kelas, ujian akhir | Sedang dikerjakan |
+| Ujian akhir: penilai dan server | Jalan, teruji otomatis; halamannya belum ada |
+| Tampilan kelas | Sedang dikerjakan |
 | Tutor, ulasan, offline, impor/ekspor Excel | Belum ada |
 
 ## Menjalankan
