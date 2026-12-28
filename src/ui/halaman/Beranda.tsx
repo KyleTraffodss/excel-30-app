@@ -10,7 +10,14 @@ import '../gaya/halaman.css';
 
 export default function Beranda() {
   const profil = useProfil(), coba = usePercobaan(), p = profil.posisi; if (!p) return <Tamu />;
-  return <Kembali hari={p.hari} pelajaran={p.pelajaran} tahap={p.tahap as Tahap} nama={profil.nama} coba={coba} />;
+  const t = berikut(p.hari, p.pelajaran, p.tahap);
+  return <Kembali {...t} nama={profil.nama} coba={coba} />;
+}
+/** Pelajaran yang sudah tuntas mengantar ke pelajaran sesudahnya, bukan ke halaman selesai lagi. */
+function berikut(hari: number, pelajaran: string, tahap: string): { hari: number; pelajaran: string; tahap: Tahap } {
+  if (tahap !== 'selesai') return { hari, pelajaran, tahap: tahap as Tahap };
+  if (!pelajaran.endsWith('bukti')) { const u = Number(pelajaran.at(-1)); return u < 5 ? { hari, pelajaran: idPelajaran(hari, u + 1), tahap: 'jelas' } : { hari, pelajaran: idPelajaran(hari, 1).replace('p1', 'bukti'), tahap: 'a' }; }
+  return hariTersedia().includes(hari + 1) ? { hari: hari + 1, pelajaran: idPelajaran(hari + 1, 1), tahap: 'jelas' } : { hari, pelajaran, tahap: 'selesai' };
 }
 function Tamu() {
   return (
@@ -27,7 +34,7 @@ function Kembali({ hari, pelajaran, tahap, nama, coba }: { hari: number; pelajar
   const ulang = perluDiulang(coba), semua = PETA.flatMap((h) => h.topik.map((_, j) => idPelajaran(h.hari, j + 1))), selesai = semua.filter((x) => statusPelajaran(x, k) === 'selesai').length, judul = pel?.judul ?? (pelajaran.endsWith('bukti') ? 'Bukti mandiri' : info?.topik[Number(pelajaran.at(-1)) - 1] ?? '');
   return (
     <div className="halaman beranda">
-      <section className="lanjut" aria-labelledby="lanjut"><p className="redup">{nama ? `${nama}, lanjut` : 'Lanjut'} dari hari {hari}, {info?.kasus}</p><h1 id="lanjut">{judul}</h1><p>{NAMA_TAHAP[tahap] ?? 'Mulai'}, sekitar {sisa} menit lagi</p><div><TombolTaut ke={`/kelas/${pelajaran}/${tahap}`} rupa="utama" besar>Lanjutkan</TombolTaut></div></section>
+      <section className="lanjut" aria-labelledby="lanjut"><p className="redup">{nama ? `${nama}, lanjut` : 'Lanjut'} dari hari {hari}, {info?.kasus}</p><h1 id="lanjut">{judul}</h1><p>{tahap === 'selesai' ? 'Hari ini tuntas. Materi hari berikutnya masih disusun.' : pelajaran.endsWith('bukti') ? 'Satu tugas tanpa contoh' : `${NAMA_TAHAP[tahap] ?? 'Mulai'}, sekitar ${sisa} menit lagi`}</p><div><TombolTaut ke={`/kelas/${pelajaran}/${tahap}`} rupa="utama" besar>{tahap === 'selesai' ? 'Lihat rangkuman' : 'Lanjutkan'}</TombolTaut></div></section>
       {ulang.length > 0 && <section className="tumpuk rapat"><h2>Perlu diulang</h2><ul className="daftar-taut">{ulang.map((x) => <li key={x.tugas}><a href={taut('kelas', x.tugas.replace(/-[abc]$/, ''), ...(/-[abc]$/.test(x.tugas) ? [x.tugas.at(-1)!] : []))}><span>{PETA.find((h) => h.hari === hariDari(x.tugas))?.topik[Number(/-p(\d)/.exec(x.tugas)?.[1]) - 1] ?? 'Bukti mandiri'}</span><small>{x.lulus ? 'Tadi dengan petunjuk' : 'Belum berhasil'}</small><Ikon nama="kanan" /></a></li>)}</ul></section>}
       {info && <section className="tumpuk rapat"><h2>Hari {hari}</h2><ul className="daftar-taut">{info.topik.map((t, j) => { const id = idPelajaran(hari, j + 1), s = statusPelajaran(id, k); return <li key={t}><a href={taut('kelas', id)}><span>{isi?.pelajaran[j]?.judul ?? t}</span><small>{s === 'selesai' ? 'Selesai' : s === 'berjalan' ? 'Sedang dikerjakan' : isi ? `${isi.pelajaran[j]!.menit} menit` : ''}</small><Ikon nama={s === 'selesai' ? 'centang' : 'kanan'} /></a></li>; })}<li><a href={taut('kelas', `h${String(hari).padStart(2, '0')}-bukti`)}><span>Bukti mandiri</span><small>{buktiLulus(hari, k) ? 'Selesai' : 'Tanpa contoh'}</small><Ikon nama={buktiLulus(hari, k) ? 'centang' : 'kanan'} /></a></li></ul></section>}
       <section className="tumpuk rapat"><div className="antara"><h2>Perjalananmu</h2><a href="#/peta">Lihat peta</a></div><BilahMaju nilai={selesai} maks={150} label="Pelajaran selesai" /><p className="kecil redup">{selesai} dari 150 pelajaran selesai</p></section>
