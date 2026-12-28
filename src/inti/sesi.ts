@@ -35,7 +35,8 @@ export class Sesi {
   versi = 0;
   galatHitung: string | null = null;
 
-  constructor(buku: BukuJSON, opsi: { regional?: Regional; jam?: () => Date } = {}) {
+  constructor(buku: BukuJSON, opsi: { regional?: Regional; jam?: () => Date; /** jejak tersimpan, supaya cek proses tetap lulus setelah muat ulang */ jejak?: Aksi[] } = {}) {
+    if (opsi.jejak) this.jejak.push(...opsi.jejak);
     this.mesin = Mesin.dari(buku); this.regional = opsi.regional ?? KANONIK;
     if (opsi.jam) { this.mesin.jam = opsi.jam; this.mesin.hitung(); }
     this.aktif = Math.min(buku.aktif, this.mesin.lembar.length - 1);

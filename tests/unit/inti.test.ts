@@ -55,6 +55,12 @@ describe('mesin', () => {
     x.jalankan({ t: 'lembarNama', dari: 'Data Mentah', nama: 'Mentah' }); expect(x.sel('A1', 'H')!.f).toBe('=Mentah!A1*2'); expect(x.nilai('A1', 'H')).toBe(10);
   });
 });
+describe('muat ulang', () => {
+  it('jejak aksi bisa dipulihkan; ROWS merambatkan galat', () => {
+    const a = new Sesi(bukuDari({ S: { A1: 1, B1: '=ROWS(UNIQUE(FILTER(A1:A2,A1:A2>5)))' } })); a.jalankan({ t: 'isi', di: 'A3', ketik: '2' });
+    expect(String(a.nilai('B1'))).toBe('#CALC!'); expect(new Sesi(a.keBuku(), { jejak: [...a.jejak] }).jejak).toEqual(a.jejak);
+  });
+});
 describe('regional', () => {
   it('rumus lokal bolak-balik', () => {
     const f = '=IF(B2>=0.5,"a,b;c",ROUND(C2*1.5,2))'; const l = keLokal(f, INDONESIA); expect(l).toBe('=IF(B2>=0,5;"a,b;c";ROUND(C2*1,5;2))'); expect(keKanonik(l, INDONESIA)).toEqual({ rumus: f, catatan: null });
