@@ -18,7 +18,7 @@ export interface Serahan { percobaan: string; varian: VarianUjian; buku: BukuJSO
 export interface OpsiNilai { mode: 'resmi' | 'mandiri'; /** ringkasan kunci terpisah milik server; bila ada, wajib cocok dengan hitungan sumber */ kunci?: Pick<AcuanUjian, 'omzet' | 'laba' | 'valid' | 'terbaik'> }
 
 const J = 'Jawaban';
-const adaRumus = (s: Sesi, a: string): boolean => { const l = s.mesin.cariLembar(J); if (!l) return false; const t = wajibTitik(a); if (!selDi(l, t.b, t.k)?.f && !l.tumpah.size) return false; return jangkauan(s, l, t.b, t.k, () => true).rujuk.length > 0; };
+const adaRumus = (s: Sesi, a: string): boolean => { const l = s.mesin.cariLembar(J); if (!l) return false; const t = wajibTitik(a); if (!selDi(l, t.b, t.k)?.f && !l.tumpah.size) return false; return jangkauan(s, l, t.b, t.k, () => false).rujuk.length > 0; };
 const isi = (s: Sesi, a: string): Nilai => (s.mesin.cariLembar(J) ? s.nilai(a, J) : null);
 const cocok = (s: Sesi, a: string, h: number | string | null, tol = 1e-6): boolean => (h === null ? !apakahGalat(isi(s, a)) && typeof isi(s, a) !== 'number' : typeof h === 'string' ? keTeks(isi(s, a)).trim().toLowerCase() === h.toLowerCase() : sama(isi(s, a), h, { toleransi: tol }));
 const TOL_MARGIN = 0.00051;
