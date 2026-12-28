@@ -13,7 +13,8 @@ import { periksaValidasi } from './validasi';
 import { segarkanPivot, tataPivot } from './pivot';
 
 export interface Pilihan { lembar: string; /** sel aktif */ di: string; /** area terpilih, termasuk sel aktif */ area: string }
-interface Tambalan { sel: { id: number; q: number; sebelum: Potret; sesudah: Potret }[]; meta: { id: number; sebelum: MetaLembar; sesudah: MetaLembar }[] }
+/** Lembar dirujuk lewat nama: id mesin berganti setiap kali buku dimuat ulang oleh undo struktur. */
+interface Tambalan { sel: { lembar: string; q: number; sebelum: Potret; sesudah: Potret }[]; meta: { lembar: string; sebelum: MetaLembar; sesudah: MetaLembar }[] }
 type Potret = { v: Nilai; f?: string; g?: Gaya } | null;
 type Langkah = { tambalan: Tambalan } | { buku: { sebelum: BukuJSON; sesudah: BukuJSON } };
 const MAKS_RIWAYAT = 100;
@@ -38,7 +39,8 @@ export class Sesi {
     this.mesin = Mesin.dari(buku); this.regional = opsi.regional ?? KANONIK;
     if (opsi.jam) { this.mesin.jam = opsi.jam; this.mesin.hitung(); }
     this.aktif = Math.min(buku.aktif, this.mesin.lembar.length - 1);
-    for (const l of this.mesin.lembar) this.segarkanTampilan(l);
+    // Baris tersembunyi ikut tersimpan; dihitung hanya bila data awal belum memuatnya (filter tidak diterapkan ulang diam-diam).
+    for (const [i, l] of this.mesin.lembar.entries()) if (!buku.lembar[i]?.meta?.barisSembunyi) this.segarkanTampilan(l);
     this.pilihan = { lembar: this.lembar.nama, di: 'A1', area: 'A1' };
   }
   get lembar(): LembarKerja { return this.mesin.lembar[this.aktif]!; }
@@ -82,25 +84,24 @@ export class Sesi {
   private tutupRekam(): Tambalan | null {
     const r = this.rekam, m = this.rekamMeta; this.rekam = null; this.rekamMeta = null; if (!r || !m || (!r.size && !m.size)) return null;
     const cari = (id: number): LembarKerja => this.mesin.lembar.find((x) => x.id === id)!;
-    return { sel: [...r.values()].map((x) => ({ ...x, sesudah: potret(cari(x.id).sel.get(x.q)) })), meta: [...m].map(([id, sebelum]) => ({ id, sebelum, sesudah: cari(id).meta })) };
+    return { sel: [...r.values()].map((x) => ({ lembar: cari(x.id).nama, q: x.q, sebelum: x.sebelum, sesudah: potret(cari(x.id).sel.get(x.q)) })), meta: [...m].map(([id, sebelum]) => ({ lembar: cari(id).nama, sebelum, sesudah: cari(id).meta })) };
   }
   private lewatBuku(f: () => string | undefined): string | undefined {
     const sebelum = this.keBuku(); let c: string | undefined;
     try { c = f(); } catch (e) { this.muat(sebelum); throw e; }
-    this.mesin.pasangUlang(); this.hitung(); this.mesin.lembar.forEach((l) => this.segarkanTampilan(l));
+    this.mesin.pasangUlang(); this.hitung();
     this.dorong({ buku: { sebelum, sesudah: this.keBuku() } }); return c;
   }
   private muat(j: BukuJSON): void {
     const jam = this.mesin.jam, m = Mesin.dari(j); m.jam = jam; m.hitung(); this.mesin = m; this.aktif = Math.min(j.aktif, m.lembar.length - 1);
-    m.lembar.forEach((l) => this.segarkanTampilan(l)); if (!m.cariLembar(this.pilihan.lembar)) this.pilihan = { lembar: this.lembar.nama, di: 'A1', area: 'A1' };
+    if (!m.cariLembar(this.pilihan.lembar)) this.pilihan = { lembar: this.lembar.nama, di: 'A1', area: 'A1' };
   }
   private pasang(t: Tambalan, arah: 'sebelum' | 'sesudah'): void {
     let tabelBerubah = false;
-    for (const m of t.meta) { const l = this.mesin.lembar.find((x) => x.id === m.id)!; if (JSON.stringify(l.meta.tabel) !== JSON.stringify(m[arah].tabel)) tabelBerubah = true; l.meta = m[arah]; }
-    for (const s of t.sel) { const l = this.mesin.lembar.find((x) => x.id === s.id)!, p = s[arah]; this.mesin.atur(l, barisDari(s.q), kolomDari(s.q), p === null ? { v: null, g: undefined } : { v: p.v, g: p.g, ...(p.f === undefined ? {} : { f: p.f }) }); }
+    for (const m of t.meta) { const l = this.cari(m.lembar); if (JSON.stringify(l.meta.tabel) !== JSON.stringify(m[arah].tabel)) tabelBerubah = true; l.meta = m[arah]; }
+    for (const s of t.sel) { const l = this.cari(s.lembar), p = s[arah]; this.mesin.atur(l, barisDari(s.q), kolomDari(s.q), p === null ? { v: null, g: undefined } : { v: p.v, g: p.g, ...(p.f === undefined ? {} : { f: p.f }) }); }
     if (tabelBerubah) this.mesin.pasangUlang();
     this.hitung();
-    for (const m of t.meta) this.segarkanTampilan(this.mesin.lembar.find((x) => x.id === m.id)!);
   }
   private urung(): boolean { const l = this.mundur.pop(); if (!l) return false; if ('buku' in l) this.muat(l.buku.sebelum); else this.pasang(l.tambalan, 'sebelum'); this.maju.push(l); return true; }
   private ulang(): boolean { const l = this.maju.pop(); if (!l) return false; if ('buku' in l) this.muat(l.buku.sesudah); else this.pasang(l.tambalan, 'sesudah'); this.mundur.push(l); return true; }
@@ -238,7 +239,7 @@ export class Sesi {
     const geserPeta = (m: Record<number, number>, ya: boolean): Record<number, number> => (ya ? Object.fromEntries(Object.entries(m).flatMap(([i, v]) => { const g = geserSumbu(Number(i), Number(i), u, maks); return g ? [[g[0], v]] : []; })) : m);
     const da = <T extends { di: string }>(x: T[]): T[] => x.flatMap((y) => { const g = geserNamaArea(y.di, u); return g ? [{ ...y, di: g }] : []; });
     const rm = (f: string): string => sesuaikanStruktur(f, l.nama, l.nama, u); const m = l.meta; const fa = m.filter && geserNamaArea(m.filter.area, u);
-    l.meta = { ...m, lebar: geserPeta(m.lebar, !brs), tinggi: geserPeta(m.tinggi, brs), gabung: m.gabung.flatMap((g) => geserNamaArea(g, u) ?? []), tabel: m.tabel.flatMap((t) => { const g = geserNamaArea(t.area, u); return g ? [{ ...t, area: g }] : []; }), validasi: da(m.validasi).map((v) => ({ ...v, a: v.a.startsWith('=') ? rm(v.a) : v.a, ...(v.b?.startsWith('=') ? { b: rm(v.b) } : {}) })), cf: da(m.cf).map((c) => (c.aturan.jenis === 'rumus' ? { ...c, aturan: { ...c.aturan, rumus: rm(c.aturan.rumus) } } : c)), grafik: da(m.grafik), slicer: da(m.slicer), pivot: da(m.pivot), filter: m.filter && fa ? { area: fa, syarat: brs ? m.filter.syarat : Object.fromEntries(Object.entries(m.filter.syarat).flatMap(([h, s]) => { const g = geserSumbu(indeksKolom(h), indeksKolom(h), u, maks); return g ? [[hurufKolom(g[0]), s]] : []; })) } : null };
+    l.meta = { ...m, lebar: geserPeta(m.lebar, !brs), tinggi: geserPeta(m.tinggi, brs), barisSembunyi: brs ? m.barisSembunyi.flatMap((i) => geserSumbu(i, i, u, maks)?.[0] ?? []) : m.barisSembunyi, gabung: m.gabung.flatMap((g) => geserNamaArea(g, u) ?? []), tabel: m.tabel.flatMap((t) => { const g = geserNamaArea(t.area, u); return g ? [{ ...t, area: g }] : []; }), validasi: da(m.validasi).map((v) => ({ ...v, a: v.a.startsWith('=') ? rm(v.a) : v.a, ...(v.b?.startsWith('=') ? { b: rm(v.b) } : {}) })), cf: da(m.cf).map((c) => (c.aturan.jenis === 'rumus' ? { ...c, aturan: { ...c.aturan, rumus: rm(c.aturan.rumus) } } : c)), grafik: da(m.grafik), slicer: da(m.slicer), pivot: da(m.pivot), filter: m.filter && fa ? { area: fa, syarat: brs ? m.filter.syarat : Object.fromEntries(Object.entries(m.filter.syarat).flatMap(([h, s]) => { const g = geserSumbu(indeksKolom(h), indeksKolom(h), u, maks); return g ? [[hurufKolom(g[0]), s]] : []; })) } : null };
     const luar = (s: string): string => (/[!]|^\$?[A-Z]+\$?\d/.test(s) ? sesuaikanStruktur(s, l.nama, l.nama, u) : s);
     for (const x of this.mesin.lembar) x.meta = { ...x.meta, grafik: x.meta.grafik.map((g) => ({ ...g, kategori: x === l || g.kategori.includes('!') ? luar(g.kategori) : g.kategori, seri: g.seri.map((s) => ({ ...s, nilai: x === l || s.nilai.includes('!') ? luar(s.nilai) : s.nilai })) })), pivot: x.meta.pivot.map((p) => ({ ...p, sumber: x === l || p.sumber.includes('!') ? luar(p.sumber) : p.sumber })) };
     l.rapatkan();

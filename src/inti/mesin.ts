@@ -113,7 +113,7 @@ export class Mesin {
         const r = this.rujukTabel(s, l, barisDari(q), kolomDari(q)); if (r instanceof Rujukan) tambahArea(r.lembar, r.area);
       }
       else if (s.j === 'nama') { const f = this.nama.get(s.nama.toLowerCase()); if (f) try { telusuri(urai(f), (x) => { if (x.j === 'ref') { const r = this.keArea(x.r, l); if (r) tambahArea(r.lembar, r.area); } }); } catch { /* nama rusak → #NAME? saat dihitung */ } }
-      else if (s.j === 'fungsi' && FUNGSI.get(s.nama)?.goyah) this.goyah.add(g);
+      else if ((s.j === 'fungsi' && (FUNGSI.get(s.nama)?.goyah || s.nama === 'OFFSET' || s.nama === 'INDIRECT' || s.nama === 'SUBTOTAL' || s.nama === 'AGGREGATE')) || (s.j === 'biner' && s.op === ':')) this.goyah.add(g); // rentang dinamis tidak punya pendahulu statis
     });
     this.asal.set(g, { sel, area });
   }
@@ -288,7 +288,8 @@ export class Mesin {
   /** Nilai sel terkini; bila sel masih kotor (referensi dinamis) hitung dulu. */
   nilaiSel(l: LembarKerja, b: number, k: number): Nilai {
     const q = kunciSel(b, k), g = l.id * KL + q;
-    if (this.kotor.size && this.kotor.has(g)) { if (this.setProses.has(g)) { return galat('#SIKLUS!', 'Rumus memutar ke dirinya sendiri.'); } this.pastikan(g); }
+    if (this.setProses.has(g)) return galat('#SIKLUS!', 'Rumus memutar ke dirinya sendiri.');
+    if (this.kotor.size && this.kotor.has(g)) this.pastikan(g);
     return l.nilai(b, k);
   }
   konteks(lembar: LembarKerja, b: number, k: number, lingkup: Lingkup = LINGKUP0): Konteks {
