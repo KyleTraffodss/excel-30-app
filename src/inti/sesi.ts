@@ -1,4 +1,4 @@
-import { alamat, didalam, beririsan, hurufKolom, indeksKolom, MAKS_BARIS, MAKS_KOLOM, namaArea, uraiArea, wajibArea, wajibTitik, type Area } from './alamat';
+import { alamat, didalam, beririsan, hurufKolom, indeksKolom, MAKS_BARIS, MAKS_KOLOM, namaArea, uraiAlamat, uraiArea, wajibArea, wajibTitik, type Area } from './alamat';
 import type { Aksi, HasilAksi } from './aksi';
 import { bandingUrut } from './fungsi/dasar';
 import { bacaMasukan } from './masukan';
@@ -124,7 +124,7 @@ export class Sesi {
 
   private kerjakan(a: Aksi, l: LembarKerja): string | undefined {
     switch (a.t) {
-      case 'pilih': { const [x] = a.di.split(':'); this.pilihan = { lembar: l.nama, di: namaArea(wajibArea(x!)).split(':')[0]!, area: namaArea(wajibArea(a.di)) }; return; }
+      case 'pilih': { const r = wajibArea(a.di), t = uraiAlamat(a.di.split(':')[0]!) ?? { b: r.b1, k: r.k1 }; this.pilihan = { lembar: l.nama, di: alamat(t.b, t.k), area: namaArea(r) }; return; }
       case 'isi': { const t = this.titikAktif(l, a.di); const c = this.isiSel(l, t.b, t.k, a.ketik, a.lokal ?? false); this.perluasTabel(l, t.b, t.k); return c; }
       case 'isiBanyak': { const t = wajibTitik(a.di); let c: string | undefined; a.baris.forEach((r, i) => r.forEach((s, j) => { c = this.isiSel(l, t.b + i, t.k + j, s, a.lokal ?? false) ?? c; })); a.baris.forEach((_, i) => this.perluasTabel(l, t.b + i, t.k)); return c; }
       case 'hapusIsi': { this.tiapIsi(l, wajibArea(a.di), (b, k) => this.tulis(l, b, k, { v: null })); return; }
