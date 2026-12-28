@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { hurufKolom, namaArea, uraiArea } from '@/inti/alamat';
 import type { OpBanding, Validasi } from '@/inti/model';
 import { keTeks } from '@/inti/nilai';
+import { LEBAR_BAWAAN } from '@/penilai/cek';
 import { Dialog, Tombol } from '../komponen/dasar';
 import type { KendaliGrid } from './kendali';
 
@@ -31,7 +32,7 @@ function Warna({ c }: { c: KendaliGrid }) {
   return <>{baris('Isi sel', LATAR, 'latar')}{baris('Tulisan', WARNA, 'warna')}</>;
 }
 function Ukuran({ c, sumbu }: { c: KendaliGrid; sumbu: 'kolom' | 'baris' }) {
-  const a = c.areaTerbatas(), kol = sumbu === 'kolom', [v, setV] = useState(String((kol ? c.l.meta.lebar[a.k1] : c.l.meta.tinggi[a.b1]) ?? (kol ? 88 : 25)));
+  const a = c.areaTerbatas(), kol = sumbu === 'kolom', [v, setV] = useState(String((kol ? c.l.meta.lebar[a.k1] : c.l.meta.tinggi[a.b1]) ?? (kol ? LEBAR_BAWAAN : 25)));
   return <Bingkai c={c} judul={kol ? 'Lebar kolom' : 'Tinggi baris'} ok="Terapkan" jalan={() => { const px = Number(v); if (!px) return false; if (kol) return c.jalankan({ t: 'lebarKolom', kolom: `${hurufKolom(a.k1)}:${hurufKolom(a.k2)}`, px }).ok; for (let b = a.b1; b <= Math.min(a.b2, a.b1 + 200); b++) c.jalankan({ t: 'tinggiBaris', baris: b + 1, px }); return true; }}><label className="medan">{kol ? `Kolom ${hurufKolom(a.k1)}${a.k2 > a.k1 ? ` sampai ${hurufKolom(a.k2)}` : ''}` : `Baris ${a.b1 + 1}${a.b2 > a.b1 ? ` sampai ${a.b2 + 1}` : ''}`}<input type="number" min={kol ? 24 : 16} max={kol ? 600 : 400} value={v} onChange={(e) => setV(e.target.value)} /><small>Dalam piksel layar.</small></label></Bingkai>;
 }
 function Urut({ c }: { c: KendaliGrid }) {

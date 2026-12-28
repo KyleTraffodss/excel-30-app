@@ -125,13 +125,13 @@ export class KendaliGrid {
   }
 
   // ---------- menyunting ----------
-  mulai(o: { teks?: string; mode?: 'masuk' | 'sunting'; tempat?: 'sel' | 'bilah' } = {}): boolean {
+  mulai(o: { teks?: string; mode?: 'masuk' | 'sunting'; tempat?: 'sel' | 'bilah'; /** ketikan berikutnya mengganti isi lama */ ganti?: boolean } = {}): boolean {
     if (this.bacaSaja) return false;
     if (this.sunting) { if (o.tempat && o.tempat !== this.sunting.tempat) { this.sunting = { ...this.sunting, tempat: o.tempat }; this.kabari(); } return true; }
     const { b, k } = this.aktif, q = kunciSel(b, k), j = this.l.tumpah.get(q);
     if (j !== undefined && this.l.sel.get(q)?.f === undefined) { const p = this.l.areaTumpah.get(j); if (p) { this.info(`Isi ini berasal dari rumus di ${alamat(p.b1, p.k1)}. Ubah rumusnya di sana.`); return false; } }
     const asal = teksSunting(this.l, b, k, this.sesi.regional), teks = o.teks ?? asal;
-    this.sunting = { lembar: this.l.nama, b, k, teks, asal, awal: teks.length, akhir: teks.length, mode: o.mode ?? 'sunting', tempat: o.tempat ?? 'sel', tunjuk: null, galat: null };
+    this.sunting = { lembar: this.l.nama, b, k, teks, asal, awal: o.ganti && !apakahRumus(teks) ? 0 : teks.length, akhir: teks.length, mode: o.mode ?? 'sunting', tempat: o.tempat ?? 'sel', tunjuk: null, galat: null };
     this.pesan = null; this.saranDitutup = ''; this.ubahTeks({}); return true;
   }
   /** Perbarui suntingan dari program (bukan dari ketikan) lalu pasang ulang kursor. */

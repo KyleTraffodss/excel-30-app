@@ -63,7 +63,7 @@ export function BilahBantu({ c }: P) {
   if (c.bacaSaja) return null;
   if (!s) return (
     <div className="bilah-bantu diam" role="toolbar" aria-label="Aksi sel">
-      <button type="button" className="ketik" onClick={() => flushSync(() => { c.mulai({ tempat: 'bilah' }); })}><Ikon nama="keyboard" />Ketik</button>
+      <button type="button" className="ketik" onClick={() => flushSync(() => { c.mulai({ tempat: 'bilah', ganti: true }); })}><Ikon nama="keyboard" />Ketik</button>
       <button type="button" onClick={() => salinTombol(c)}><Ikon nama="salin" />Salin</button><button type="button" onClick={() => void tempelTombol(c)}><Ikon nama="tempel" />Tempel</button>
       <button type="button" aria-pressed={c.modeIsi} onClick={() => { c.modeIsi = !c.modeIsi; if (c.modeIsi) c.info('Tarik kotak hijau di sudut sel ke bawah atau ke samping.'); else c.tutupPesan(); }}><Ikon nama="isiBawah" />Isi</button>
       <button type="button" onClick={() => c.hapusIsi()}><Ikon nama="hapus" />Hapus</button>

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { alamat, didalam, hurufKolom, MAKS_BARIS, MAKS_KOLOM, uraiArea, wajibArea, type Area, type Titik } from '@/inti/alamat';
 import { Galat } from '@/inti/nilai';
 import { pilihanDaftar } from '@/inti/validasi';
+import { LEBAR_BAWAAN } from '@/penilai/cek';
 import { sorotanSel, type SorotanSel } from './bersyarat';
 import type { KendaliGrid } from './kendali';
 import { useKendali, useSentuh } from './kait';
@@ -39,7 +40,7 @@ export function Grid({ kendali, sorot = [], label = 'Lembar kerja' }: { kendali:
   const [gulir, setGulir] = useState({ x: 0, y: 0, w: 900, h: 600 }), [ukur, setUkur] = useState<{ sumbu: 'k' | 'b'; i: number; px: number } | null>(null), [isiKe, setIsiKe] = useState<Area | null>(null);
   const [menu, setMenu] = useState<{ jenis: 'saring' | 'daftar' | 'konteks'; k: number; di: { x: number; y: number; atas?: number } } | null>(null);
   const f = useMemo(() => (typeof document === 'undefined' ? 1 : parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1), []);
-  const HK = (sentuh ? 32 : 24) * f, HB = (sentuh ? 38 : 44) * f, dasarB = (sentuh ? 36 : 25) * f, dasarK = (sentuh ? 92 : 88) * f, px = 14 * f, fon = `${px}px ${FON}`;
+  const HK = (sentuh ? 32 : 24) * f, HB = (sentuh ? 38 : 44) * f, dasarB = (sentuh ? 36 : 25) * f, dasarK = LEBAR_BAWAAN * f, px = 14 * f, fon = `${px}px ${FON}`;
   const { b: ab, k: ak } = c.aktif, area = c.area, s = c.sunting;
   const nB = Math.min(MAKS_BARIS, Math.max(100, l.maksB + 51, ab + 31, Math.ceil((gulir.y + gulir.h) / dasarB) + 30)), nK = Math.min(MAKS_KOLOM, Math.max(26, l.maksK + 6, ak + 4, Math.ceil((gulir.x + gulir.w) / dasarK) + 4));
   const sb = useMemo(() => new Sumbu(nB, dasarB, { ...m.tinggi, ...(ukur?.sumbu === 'b' ? { [ukur.i]: ukur.px } : {}) }, m.barisSembunyi), [nB, dasarB, m.tinggi, m.barisSembunyi, ukur]);
@@ -102,7 +103,7 @@ export function Grid({ kendali, sorot = [], label = 'Lembar kerja' }: { kendali:
     harusFokus.current = true;
     if (kepala === 'semua') { c.pilihSemua(); return; }
     if (kepala) { const i = +kepala.slice(2); if (kepala[0] === 'k') { c.pilihKolom(i, e.shiftKey); tr({ jenis: 'kolom', jangkar: p }); } else { c.pilihBaris(i, e.shiftKey); tr({ jenis: 'baris', jangkar: p }); } return; }
-    if (!mouse && !s && !c.bacaSaja && area.b1 === area.b2 && area.k1 === area.k2 && p.b === ab && p.k === ak) { flushSync(() => { c.mulai({ tempat: 'bilah' }); }); return; }
+    if (!mouse && !s && !c.bacaSaja && area.b1 === area.b2 && area.k1 === area.k2 && p.b === ab && p.k === ak) { flushSync(() => { c.mulai({ tempat: 'bilah', ganti: true }); }); return; }
     if (e.shiftKey) c.perluasKe(p.b, p.k); else c.pilihTitik(p.b, p.k); tr({ jenis: 'pilih', jangkar: p }); c.kabari();
   };
   const klik = (e: React.MouseEvent): void => {
