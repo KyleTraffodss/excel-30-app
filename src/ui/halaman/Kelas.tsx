@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Hari, Pelajaran } from '@/kontrak/konten';
+import type { Hari, Pelajaran, Proyek, Tugas } from '@/kontrak/konten';
 import type { Pengaturan } from '@/kontrak/progres';
 import { Sesi } from '@/inti/sesi';
 import { hariTersedia, muatHari } from '@/konten/indeks';
@@ -22,9 +22,30 @@ export default function Kelas() {
   const { param } = useRute(), id = param[0] ?? 'h01-p1', hari = hariDari(id), [isi, setIsi] = useState<Hari | null>(null), [galat, setGalat] = useState<string | null>(null);
   useEffect(() => { let hidup = true; if (!hariTersedia().includes(hari)) { setGalat('Materi hari ini masih disusun.'); return; } muatHari(hari).then((h) => { if (hidup) setIsi(h); }, () => { if (hidup) setGalat('Materi gagal dimuat. Periksa sambungan, lalu muat ulang.'); }); return () => { hidup = false; }; }, [hari]);
   const pel = isi?.pelajaran.find((p) => p.id === id), bukti = isi && id === isi.bukti.id;
+  if (isi?.proyek && id === isi.bukti.id.replace(/-bukti$/, '-proyek')) {
+    const tugas = isi.proyek.tahap.find(t => t.id === param[1]) ?? isi.proyek.tahap[0];
+    if (tugas) return <TahapProyek key={tugas.id} hari={hari} id={id} proyek={isi.proyek} tugas={tugas} />;
+  }
   if (galat || (isi && !pel && !bukti)) return <div className="halaman"><Pesan jenis="peringatan"><p>{galat ?? 'Pelajaran ini tidak ditemukan.'}</p><div><TombolTaut ke="/peta">Buka peta</TombolTaut></div></Pesan></div>;
   if (!isi) return <Memuat />;
   return pel ? <SatuPelajaran key={id} hari={isi} pel={pel} tahap={tahapSah(param[1]) ? param[1] : null} /> : <Bukti key={id} hari={isi} tahap={param[1] === 'selesai' ? 'selesai' : 'a'} />;
+}
+function TahapProyek({ hari, id, proyek, tugas }: { hari: number; id: string; proyek: Proyek; tugas: Tugas }) {
+  useCatatPosisi(hari, id, tugas.id);
+  const urut = proyek.tahap.indexOf(tugas), berikut = proyek.tahap[urut + 1];
+  const kembali = `/proyek/${hari}`;
+  useEffect(() => { document.title = `${tugas.judul} · ${proyek.judul}`; }, [proyek, tugas]);
+  return <div className="kelas">
+    <header className="kepala-kelas">
+      <TombolTaut ke={kembali} ikon="kiri" rupa="polos">Proyek</TombolTaut>
+      <p className="judul-kelas">{urut + 1}/{proyek.tahap.length} · {tugas.judul}</p>
+      <StatusSimpan />
+    </header>
+    <LembarTugas tugas={tugas} konteks="proyek" alat={alatHari(hari)}
+      penjelasan={<><Teks>{proyek.brief}</Teks><Teks>{proyek.rubrik[urut]?.bukti ?? tugas.perintah}</Teks></>}
+      teksLanjut={berikut ? 'Lanjut' : 'Lihat hasil'}
+      onLanjut={() => pergi(berikut ? `/kelas/${id}/${berikut.id}` : kembali)} />
+  </div>;
 }
 function useCatatPosisi(hari: number, pelajaran: string, tahap: string): void {
   useEffect(() => { const p = simpanan.profil().posisi; if (p?.pelajaran === pelajaran && p.tahap === tahap) return; void simpanan.ubahProfil((x) => ({ ...x, mulaiBelajar: x.mulaiBelajar ?? hariLokal(), posisi: { hari, pelajaran, tahap, diubah: Date.now() } })); }, [hari, pelajaran, tahap]);
@@ -80,7 +101,10 @@ function Bukti({ hari, tahap }: { hari: Hari; tahap: 'a' | 'selesai' }) {
   return (
     <div className="kelas"><Kepala judul="Bukti mandiri" hari={hari.hari} />
       {tahap === 'a' ? <LembarTugas tugas={t} alat={alatHari(hari.hari)} onLanjut={() => pergi(`/kelas/${t.id}/selesai`)} teksLanjut="Tutup hari ini" />
-        : <div className="halaman selesai"><div className="tumpuk rapat"><h1>Hari {hari.hari} selesai</h1><p>Sebelum pergi, jawab dalam hati:</p></div><ul className="refleksi">{hari.refleksi.map((x) => <li key={x}><Teks sebaris>{x}</Teks></li>)}</ul><div className="deret">{ada && <TombolTaut rupa="utama" besar ke={`/kelas/${idPelajaran(besok, 1)}`}>Mulai hari {besok}</TombolTaut>}<TombolTaut ke="/">Ke beranda</TombolTaut></div></div>}
+        : <div className="halaman selesai"><div className="tumpuk rapat"><h1>Hari {hari.hari} selesai</h1><p>Sebelum pergi, jawab dalam hati:</p></div><ul className="refleksi">{hari.refleksi.map((x) => <li key={x}><Teks sebaris>{x}</Teks></li>)}</ul><div className="deret">{hari.proyek && <TombolTaut rupa="utama" besar ke={`/proyek/${hari.hari}`}>Proyek · {hari.proyek.judul}</TombolTaut>}
+            {hari.hari === 29 && <TombolTaut rupa="utama" ke="/latihan/simulasi">Pilih simulasi</TombolTaut>}
+            {hari.hari === 30 && <TombolTaut rupa="utama" ke="/ujian">Buka ujian akhir</TombolTaut>}
+            {ada && <TombolTaut rupa={hari.proyek || hari.hari === 29 ? 'biasa' : 'utama'} besar ke={`/kelas/${idPelajaran(besok, 1)}`}>Mulai hari {besok}</TombolTaut>}<TombolTaut ke="/">Ke beranda</TombolTaut></div></div>}
     </div>
   );
 }

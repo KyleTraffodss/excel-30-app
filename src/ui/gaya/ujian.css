@@ -1,0 +1,15 @@
+.ujian { display: grid; gap: var(--j5); }
+.ujian-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--j4); }
+.ujian-mode .tumpuk { border: 1px solid var(--garis); border-radius: var(--r); padding: var(--j4); background: var(--permukaan); }
+.ujian-mode h3 { font-size: 1.05rem; }
+.ujian-bobot { padding: 6px 0; border-bottom: 1px solid var(--garis); }
+.ujian-skor { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.ujian-salinan { height: min(520px, 65dvh); border: 1px solid var(--garis); border-radius: var(--r); overflow: hidden; }
+.ujian-salinan .ruang-belajar { height: 100%; }
+.ujian-kerja { display: flex; flex-direction: column; }
+.ujian-kerja > .ruang-belajar { flex: 1; min-height: 0; }
+@media (max-width: 760px) {
+  .ujian-mode { grid-template-columns: minmax(0, 1fr); }
+  .ujian-kerja > .kepala-bebas { padding-inline: var(--j3); }
+  .ujian-kerja .kepala-bebas h1 { font-size: 1rem; }
+}

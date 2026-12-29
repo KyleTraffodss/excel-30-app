@@ -36,7 +36,7 @@ export function Aplikasi() {
 }
 function Kerangka() {
   const hash = useHash(), r = uraiRute(hash), [menu, setMenu] = useState<NamaRute[] | null>(null), utama = useRef<HTMLElement>(null), pertama = useRef(true); useTampilan();
-  const H = r.nama ? halaman(r.nama) : null, penuh = r.nama === 'kelas', judul = r.nama ? defRute(r.nama).judul : 'Tidak ditemukan', kunci = penuh ? `${r.nama}/${r.param[0]}` : `${r.nama}`;
+  const H = r.nama ? halaman(r.nama) : null, penuh = r.nama === 'kelas' || (r.nama === 'latihan' || r.nama === 'ulasan') && r.param[0] === 'kerja', judul = r.nama ? defRute(r.nama).judul : 'Tidak ditemukan', kunci = penuh ? `${r.nama}/${r.param[0]}` : `${r.nama}/${r.param.join('/')}`;
   useEffect(() => { if (!penuh) document.title = `${judul} · Excel 30 Hari`; if (pertama.current) { pertama.current = false; return; } if (!penuh) { utama.current?.focus({ preventScroll: true }); scrollTo(0, 0); } }, [kunci, judul, penuh]);
   const T = ({ n }: { n: NamaRute }) => <a href={taut(n)} {...(r.nama === n ? { 'aria-current': 'page' as const } : {})}>{defRute(n).label ?? defRute(n).judul}</a>;
   return (
