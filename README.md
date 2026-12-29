@@ -41,6 +41,8 @@ npm run build
 npm start      # bawaan http://127.0.0.1:4173
 ```
 
+Di Windows, klik dua kali **`jalankan.bat`**. Skrip memeriksa Node.js 22+, memasang dependensi bila perlu, membangun aplikasi bila `dist\` belum ada, menjalankan server, lalu membuka `http://127.0.0.1:4173` di browser. Tutup jendela atau tekan Ctrl+C untuk menghentikan server. Set `PORT`, `HOST`, atau `EXCEL30_BUKA=0` sebelumnya bila perlu (misalnya `HOST=0.0.0.0` untuk menguji dari HP di Wi-Fi yang sama).
+
 Aktifkan peninjau manual dengan token minimal 16 karakter:
 
 ```bash
