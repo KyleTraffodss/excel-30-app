@@ -72,7 +72,7 @@ kbd { font: 600 .82em var(--font); border: 1px solid var(--garis-kuat); border-b
 .atas { display: flex; align-items: center; gap: var(--j2); min-height: 52px; padding: 0 max(var(--j4), env(safe-area-inset-right)) 0 max(var(--j4), env(safe-area-inset-left)); border-bottom: 1px solid var(--garis); background: var(--permukaan); }
 .merek { display: inline-flex; align-items: center; gap: var(--j2); font-weight: 700; letter-spacing: -.01em; color: var(--teks); text-decoration: none; min-height: 44px; margin-right: var(--j3); white-space: nowrap; }
 .merek .ikon { color: var(--aksen); }
-.nav-atas { display: flex; gap: 2px; flex: 1; min-width: 0; }
+.nav-atas { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; min-width: 0; }
 .nav-atas a, .nav-atas button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border: 0; background: none; border-radius: var(--r); color: var(--teks-2); text-decoration: none; font-weight: 550; cursor: pointer; white-space: nowrap; }
 .nav-atas a:hover, .nav-atas button:hover { background: var(--permukaan-2); color: var(--teks); }
 .nav-atas a[aria-current="page"] { color: var(--aksen); box-shadow: inset 0 -2px var(--aksen); border-radius: 0; }

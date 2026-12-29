@@ -12,15 +12,16 @@ const tanpaGulir = async (p, galat, di) => { const l = await p.evaluate(() => do
 
 const tamu = (nama) => ({ nama: `tamu baru → salah → perbaiki → tutup browser → lanjut (${nama})`, jalan: async ({ chromium, url, galat }) => {
   const dir = mkdtempSync(join(tmpdir(), 'e30-'));
+  let c;
   try {
-    let c = await chromium.launchPersistentContext(dir, LAYAR[nama]); let p = pantau(await c.newPage(), url, galat);
+    c = await chromium.launchPersistentContext(dir, LAYAR[nama]); let p = pantau(await c.newPage(), url, galat);
     await p.goto(url); await tanpaGulir(p, galat, 'beranda'); await p.getByRole('link', { name: 'Mulai dari nol' }).click(); await p.waitForURL(/h01-p1/);
     await p.goto(`${url}#/kelas/h01-p1/a`); await isi(p, 'B1', '8000'); await tombol(p, /^Periksa/).click(); await p.getByText('baris yang menyimpan judul', { exact: false }).first().waitFor(); await tanpaGulir(p, galat, 'kelas');
     await tombol(p, /^Batalkan$/).first().click(); await sel(p, 'B1').filter({ hasText: 'Harga' }).waitFor(); await isi(p, 'B2', '8000');
     await p.waitForTimeout(600); await c.close();
     c = await chromium.launchPersistentContext(dir, LAYAR[nama]); p = pantau(await c.newPage(), url, galat); await p.goto(url); await p.getByRole('link', { name: /Lanjut/ }).first().click(); await p.waitForURL(/h01-p1\/a/);
     await sel(p, 'B2').filter({ hasText: 'Rp8.000' }).waitFor(); await lulus(p, async () => {}); await c.close();
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { await c?.close(); rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); }
 } });
 const seluruhHari1 = { nama: 'hari 1: pelajaran 2–5 dan tugas bukti lulus lewat antarmuka', jalan: async ({ chromium, url, galat }) => {
   const b = await chromium.launch(); const tab = (p, n) => p.getByRole('tab', { name: n }).click(), ketuk = (p, a) => sel(p, a).click(), hapus = async (p, a) => { await ketuk(p, a); await p.keyboard.press('Delete'); }, z = (p) => p.keyboard.press('Control+z'), y = (p) => p.keyboard.press('Control+y');

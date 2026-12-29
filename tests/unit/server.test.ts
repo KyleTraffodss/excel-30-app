@@ -12,7 +12,18 @@ import { kerjakan, kunci, serahan } from './rujukan-ujian';
 const akar = fileURLToPath(new URL('../../', import.meta.url)), tmp = mkdtempSync(join(tmpdir(), 'excel30-')), dist = join(tmp, 'dist'), data = join(tmp, 'data'), TOKEN = 'token-uji-khusus-tes-123'; const semua: string[] = [];
 const buat = (token?: string, batasMenit = 1000) => buatServer({ dist, data, sumber: `${akar}public/ujian`, kunci: `${akar}server/kunci`, token, maksBadan: 2_000_000, batasMenit });
 const srv = buat(TOKEN), tanpa = buat(undefined, 3); let U = '', U2 = '';
-beforeAll(async () => { mkdirSync(join(dist, 'assets'), { recursive: true }); writeFileSync(join(dist, 'index.html'), '<h1>beranda</h1>'); writeFileSync(join(dist, 'assets/app-abcdefgh.js'), '1'); writeFileSync(join(tmp, 'rahasia.txt'), 'RAHASIA'); symlinkSync(join(tmp, 'rahasia.txt'), join(dist, 'tautan.txt')); for (const s of [srv, tanpa]) await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok)); U = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`; U2 = `http://127.0.0.1:${(tanpa.address() as AddressInfo).port}`; });
+beforeAll(async () => {
+  mkdirSync(join(dist, 'assets'), { recursive: true });
+  writeFileSync(join(dist, 'index.html'), '<h1>beranda</h1>');
+  writeFileSync(join(dist, 'assets/app-abcdefgh.js'), '1');
+  writeFileSync(join(tmp, 'rahasia.txt'), 'RAHASIA');
+  // Junction direktori tidak memerlukan hak membuat symlink berkas di Windows.
+  if (process.platform === 'win32') symlinkSync(tmp, join(dist, 'tautan'), 'junction');
+  else symlinkSync(join(tmp, 'rahasia.txt'), join(dist, 'tautan.txt'));
+  for (const s of [srv, tanpa]) await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok));
+  U = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+  U2 = `http://127.0.0.1:${(tanpa.address() as AddressInfo).port}`;
+});
 afterAll(() => { srv.close(); tanpa.close(); srv.closeAllConnections(); tanpa.closeAllConnections(); rmSync(tmp, { recursive: true, force: true }); });
 const kirim = async (j: string, x: unknown, h: Record<string, string> = {}, u = U): Promise<{ status: number; x: never }> => { const r = await fetch(u + j, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: typeof x === 'string' ? x : JSON.stringify(x) }); const t = await r.text(); semua.push(t); return { status: r.status, x: JSON.parse(t) as never }; };
 const ambil = async (j: string, h: Record<string, string> = {}): Promise<{ status: number; x: never }> => { const r = await fetch(U + j, { headers: h }); const t = await r.text(); semua.push(t); return { status: r.status, x: JSON.parse(t) as never }; };
@@ -20,7 +31,7 @@ const mentah = (path: string): Promise<{ status: number; isi: string }> => new P
 
 describe('berkas statis', () => {
   it('header keamanan, cache, SPA', async () => { const r = await fetch(`${U}/`); expect(r.status).toBe(200); expect(r.headers.get('content-security-policy')).toMatch(/script-src 'self';/); expect(r.headers.get('x-content-type-options')).toBe('nosniff'); expect(r.headers.get('cache-control')).toBe('no-cache'); expect((await fetch(`${U}/`, { headers: { 'If-None-Match': r.headers.get('etag')! } })).status).toBe(304); expect((await fetch(`${U}/assets/app-abcdefgh.js`)).headers.get('cache-control')).toMatch(/immutable/); expect(await (await fetch(`${U}/hari/6`)).text()).toMatch(/beranda/); });
-  it('menolak keluar folder', async () => { for (const p of ['/../rahasia.txt', '/%2e%2e/rahasia.txt', '/..%2frahasia.txt', '/assets/..%5c..%5crahasia.txt', '/tautan.txt', '/%00', '/.git/config', '/%', '/server/kunci/kunci_A.json']) { const r = await mentah(p); expect([400, 404], p).toContain(r.status); expect(r.isi).not.toMatch(/RAHASIA|laba_kotor/); } expect((await fetch(`${U}/`, { method: 'DELETE' })).status).toBe(405); });
+  it('menolak keluar folder', async () => { for (const p of ['/../rahasia.txt', '/%2e%2e/rahasia.txt', '/..%2frahasia.txt', '/assets/..%5c..%5crahasia.txt', process.platform === 'win32' ? '/tautan/rahasia.txt' : '/tautan.txt', '/%00', '/.git/config', '/%', '/server/kunci/kunci_A.json']) { const r = await mentah(p); expect([400, 404], p).toContain(r.status); expect(r.isi).not.toMatch(/RAHASIA|laba_kotor/); } expect((await fetch(`${U}/`, { method: 'DELETE' })).status).toBe(405); });
 });
 describe('API ujian', () => {
   it('alur mulai → simpan → lanjut → kumpul ganda → tinjau → lulus, tanpa kunci di respons', async () => {
