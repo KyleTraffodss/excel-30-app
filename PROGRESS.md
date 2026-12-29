@@ -57,3 +57,16 @@ Berikutnya: integrasikan UI, uji alur tamu di browser, lalu hari 2–7.
 - Masih belum: Safari/WebKit (tidak ada binary), HP fisik, pembaca layar manual, uji rendam server berjam-jam, PivotTable/grafik native di XLSX, lisensi.
 - Semua perubahan kecil di-commit dan di-push ke `https://github.com/KyleTraffodss/excel-30-app` (branch `main`).
 - Laporan lengkap: `docs/QA.md`.
+
+## Checkpoint 5 (29 Des 2026): WebKit, papan ketik, sentuhan, uji rendam, dan lisensi pribadi
+- WebKit 26.5 (Playwright 1.62.1 revisi 2336) dipasang; Firefox 153.0 (revisi 1538) disesuaikan dengan Playwright yang sama. Hasil akhir tiap browser: Chromium 17/17 (±135 dtk), Firefox 17/17 (±410 dtk), WebKit 17/17 (±169 dtk).
+- Dua kegagalan WebKit awal diperbaiki: (1) test Hari 1 memakai batas waktu 20 dtk seperti Firefox; (2) service worker diubah ke cache-first untuk aset ber-hash dan jaringan-dengan-batas-1,5-dtk lalu cache untuk navigasi, karena `setOffline` WebKit memblokir balasan service worker. Test offline kini memakai server statis khusus yang benar-benar dihentikan; lulus di tiga browser.
+- Peringatan konsol WebKit `interactive-widget` tidak dikenal disaring di listener e2e; meta viewport Android dipertahankan.
+- Dua e2e baru: `papan-ketik.e2e.mjs` (Tab ke grid, panah, F2, Enter, Ctrl+Z, `ariaSnapshot`) dan sentuhan HP (ketuk sel + bilah rumus, `=1+2` → 3).
+- `npm run rendam`: 4 pengguna × 60 dtk = 2.882 siklus / 9.606 permintaan, status 201=2882 · 200=6724, 0 galat 5xx, p50 29 ms, p95 43 ms, p99 50 ms, maks 116 ms, memori server 54 → 104 MiB, 2.882 arsip. Server menerima `EXCEL30_BATAS_MENIT` untuk kebutuhan uji/operasi.
+- `npm run beban` terakhir: 30 pengguna serentak, 120 permintaan sukses, 2,21 dtk, p50 504 ms, p95 834 ms, maks 864 ms; permintaan ke-121 ditolak 429. Run sebelumnya 0,95 dtk; variasi flush disk.
+- `npm run e2e:excel` tetap lulus dengan Excel 16.0 (lembar bebas + buku ujian 8 lembar).
+- Verifikasi akhir: `npx vitest run` 807/807 (14 berkas); `npx tsc --noEmit` bersih; `npx eslint .` 0 galat, 1 peringatan lama; `npm run build` berhasil (89 aset precache).
+- `LICENSE` ditambahkan: hak cipta pribadi pemilik repositori, tanpa lisensi publik.
+- Masih belum dapat diuji di lingkungan ini: Safari macOS/iOS asli, HP fisik dengan keyboard asli, pembaca layar manual (NVDA/VoiceOver). PivotTable/grafik/slicer native di XLSX tetap diekspor sebagai sel/nilai biasa dan diberi tahu di dialog ekspor. Uji rendam baru 60 detik.
+- Laporan lengkap: `docs/QA.md`.
