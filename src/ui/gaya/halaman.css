@@ -18,8 +18,8 @@
 .peta-hari .sebagian { background: linear-gradient(to right, var(--aksen) 50%, transparent 50%); border-color: var(--aksen); color: var(--teks); }
 .peta-hari .penuh { background: var(--aksen); border-color: var(--aksen); color: var(--aksen-teks); }
 .grid-capaian { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--j3); }
-.grid-capaian li { display: flex; align-items: flex-start; gap: var(--j3); padding: var(--j3); border: 1px solid var(--garis); border-radius: var(--r); background: var(--permukaan); opacity: .72; }
-.grid-capaian li.capai { opacity: 1; border-color: var(--sukses); } .grid-capaian li > div { flex: 1; } .grid-capaian p { color: var(--teks-2); font-size: .9rem; } .grid-capaian small { color: var(--teks-2); white-space: nowrap; }
+.grid-capaian li { display: flex; align-items: flex-start; gap: var(--j3); padding: var(--j3); border: 1px dashed var(--garis-kuat); border-radius: var(--r); background: var(--permukaan); }
+.grid-capaian li.capai { border-style: solid; border-color: var(--sukses); } .grid-capaian li > div { flex: 1; } .grid-capaian p { color: var(--teks-2); font-size: .9rem; } .grid-capaian small { color: var(--teks-2); white-space: nowrap; }
 .pustaka { display: grid; gap: 0; } .pustaka li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--j3); padding: var(--j2) 0; border-bottom: 1px solid var(--garis); }
 .pustaka code { font-weight: 650; } .pustaka span { color: var(--teks-2); }
 @media (max-width: 760px) { .pustaka li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
