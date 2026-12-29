@@ -46,3 +46,14 @@ Berikutnya: integrasikan UI, uji alur tamu di browser, lalu hari 2–7.
 - Perintah e2e di mesin ini: `EXCEL30_PLAYWRIGHT='C:/Users/acera/AppData/Roaming/npm/node_modules/omniroute/node_modules/playwright' node skrip/e2e.mjs`.
 - BELUM DIUJI: Firefox/Safari, HP fisik, pembaca layar, axe, uji beban server, alur ulasan dan ujian mode server lewat browser. BLOCKED: Excel asli.
 - Laporan lengkap: `docs/QA.md`. Paket ZIP: `rilis/excel-30-app-final.zip` (tidak di-commit).
+
+## Checkpoint 4 (29 Des 2026): gate yang tersisa diverifikasi ulang
+- Microsoft Excel 16.0 tersedia lewat COM. `npm run e2e:excel` lulus: lembar bebas diekspor, dihitung di Excel (`SUM=30`, `A1*2=20`, `IF=kecil`), `A1` diubah 10→15 → `A3=35`, `B1=30`, `B2=besar`; berkas Excel diimpor kembali dengan nilai dan rumus utuh. Template ujian 8 lembar juga dibuka di Excel, rumus lintas lembar `=SUM(transaksi!E2:E200)` di `Jawaban!B11` menghasilkan angka, lalu diimpor kembali ke editor ujian.
+- `npm run beban`: 30 pengguna serentak × 4 permintaan = 120 permintaan sukses dalam 0,95 dtk; p50 244 ms, p95 371 ms, maks 384 ms; 30 berkas tersimpan; permintaan ke-121 mendapat 429.
+- Aksesibilitas: axe-core 4.14.1 WCAG 2.0/2.1 A+AA pada 16 rute × 2 viewport × tema terang/gelap = 64 pemindaian, 0 pelanggaran. Kartu capaian yang belum terbuka tidak lagi memakai opacity rendah.
+- E2E baru: ulasan berselang (hint 3 → daftar hari ini → selesai lewat lembar ulasan → jadwal pindah berikutnya), ujian mode server + peninjau (simpan salinan, kumpul kosong, serahan lengkap → antrean → nilai manual 6+5 → lulus 100), offline penuh (89 aset di-precache di `dist/sw.js` oleh `skrip/bangun-server.mjs`; pelajaran yang belum pernah dibuka dan muat ulang tetap termuat).
+- `node skrip/e2e.mjs` Chromium: 15/15 lulus (±126 dtk). Firefox: 15/15 lulus (±383 dtk) dengan Playwright 1.62.1 + `EXCEL30_EXECUTABLE=.../firefox-1586/firefox/firefox.exe`; tugas Hari 1 dibatasi 3 konteks paralel dan batas waktu 20 dtk khusus Firefox, lalu lulus penuh.
+- `npx vitest run`: 807/807 (14 berkas). `npx tsc --noEmit`: bersih. `npx eslint .`: 0 galat, 1 peringatan lama. `npm run build`: berhasil, 89 aset precache.
+- Masih belum: Safari/WebKit (tidak ada binary), HP fisik, pembaca layar manual, uji rendam server berjam-jam, PivotTable/grafik native di XLSX, lisensi.
+- Semua perubahan kecil di-commit dan di-push ke `https://github.com/KyleTraffodss/excel-30-app` (branch `main`).
+- Laporan lengkap: `docs/QA.md`.
