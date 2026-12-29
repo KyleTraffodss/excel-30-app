@@ -2,17 +2,21 @@
 
 Website belajar Excel berbahasa Indonesia untuk pemula total: 30 hari, latihan langsung di lembar kerja, tanpa akun.
 
-> **Status: dalam pengembangan. Hari 1 sudah bisa dicoba, hari 2–30 belum ada.** Kemajuan, hasil uji, dan bug terbuka dicatat di [PROGRESS.md](PROGRESS.md).
+> **Status:** seluruh materi hari 1–30, 100 tantangan, 10 simulasi, jadwal ulasan, ujian akhir, dashboard belajar, impor/ekspor CSV/XLSX, cadangan JSON, dan mode offline sudah tersedia. Bukti uji, batas yang belum diuji, dan keputusan tercatat di [PROGRESS.md](PROGRESS.md) dan [docs/QA.md](docs/QA.md).
 
 | Bagian | Status |
 |---|---|
-| Mesin spreadsheet (rumus, tumpahan, tabel, undo) | Jalan, teruji otomatis |
-| Penilai jawaban dengan umpan balik spesifik | Jalan, teruji otomatis |
+| Mesin spreadsheet (rumus, tumpahan, tabel, pivot, grafik, undo) | Jalan, teruji otomatis |
+| Penilai jawaban dengan umpan balik spesifik dan tutor lokal | Jalan, teruji otomatis dan di Chromium |
 | Penyimpanan lokal dan cadangan | Jalan, teruji di Chromium |
-| Materi | Hari 1 dari 30 |
-| Ujian akhir: penilai dan server | Jalan, teruji otomatis; halamannya belum ada |
-| Kelas, beranda, peta, lembar bebas | Jalan, teruji di Chromium (HP, tablet, desktop) |
-| Tutor, ulasan, offline, impor/ekspor Excel | Belum ada |
+| Materi | 30 hari, 150 pelajaran, 30 bukti mandiri, 4 proyek |
+| Pusat latihan | 100 tantangan, 10 simulasi |
+| Ulasan berselang | Jalan, teruji otomatis; alur halaman belum diuji e2e |
+| Ujian akhir: penilai, server, halaman mandiri | Jalan, teruji otomatis dan e2e mode mandiri |
+| Dashboard, buku kesalahan, pencapaian, profil, pengaturan | Jalan, teruji di Chromium |
+| Impor/ekspor CSV/XLSX dan cadangan JSON | Jalan, teruji di Chromium |
+| Mode offline | Halaman yang pernah dibuka tetap termuat; teruji di Chromium |
+| Excel asli, pembaca layar, Firefox/Safari, beban server | Belum diuji |
 
 ## Menjalankan
 
@@ -25,16 +29,26 @@ npm ci
 npm run dev
 ```
 
-Buka alamat yang muncul di terminal, lalu tekan **Mulai dari nol**. Baru hari 1 yang bisa dipelajari.
+Buka alamat yang muncul di terminal, lalu tekan **Mulai dari nol**.
+
+Untuk menjalankan hasil build beserta server penilaian ujian:
+
+```bash
+npm run build
+npm start      # bawaan http://127.0.0.1:4173
+```
 
 ## Memeriksa
 
 ```bash
-npm test            # semua tes unit dan fuzz
+npm test            # 807 tes unit dan fuzz
 npm run typecheck   # pemeriksaan tipe
-npm run lint
-npm run build && npm run e2e   # uji browser, butuh Playwright terpasang global
+npm run lint        # 0 galat
+npm run build       # aplikasi + server
+npm run e2e         # 12 uji browser Chromium, butuh Playwright
 ```
+
+`npm run e2e` mencari Playwright di proyek, lalu instalasi global. Bila Playwright berada di lokasi lain, set `EXCEL30_PLAYWRIGHT`. Variabel lain: `EXCEL30_BROWSER`, `EXCEL30_EXECUTABLE`, `EXCEL30_CASE`.
 
 ## Susunan folder
 
@@ -42,17 +56,18 @@ npm run build && npm run e2e   # uji browser, butuh Playwright terpasang global
 |---|---|
 | `src/inti/` | Mesin spreadsheet, tanpa DOM |
 | `src/penilai/` | Pemeriksa jawaban dan diagnosis kesalahan |
-| `src/konten/` | Materi per hari dan peta 30 hari |
+| `src/konten/` | Materi 30 hari, bank latihan, peta |
 | `src/simpan/` | Penyimpanan di browser (IndexedDB) |
-| `src/ui/` | Tampilan |
+| `src/ui/` | Tampilan, halaman, grid, tutor, ulasan |
 | `src/ujian/`, `server/` | Ujian akhir dan server penilaian opsional |
-| `tests/` | Tes unit dan uji independen |
-| `docs/` | [Kontrak kerja](docs/KONTRAK.md) dan [keputusan mesin](docs/keputusan-mesin.md) |
+| `tests/` | Tes unit dan uji browser |
+| `docs/` | Kontrak, desain, keputusan mesin, laporan QA |
 
 ## Yang perlu diketahui
 
-- **Data belajar** disimpan di browser perangkatmu, tidak dikirim ke mana pun.
+- **Data belajar** disimpan di browser perangkatmu, tidak dikirim ke mana pun. Ujian mode server hanya mengirim data bila kamu memilihnya.
 - **Kunci ujian varian A–E terlihat di repo ini** (`server/kunci/`), jadi hanya cocok untuk latihan. Ujian resmi butuh soal dan kunci baru di luar repo.
-- **Belum diuji di Microsoft Excel asli.** Lembar latihan di sini adalah simulasi.
+- **Belum diuji di Microsoft Excel asli.** Lembar latihan di sini adalah simulasi. Impor/ekspor XLSX membawa rumus dan format dasar, bukan PivotTable atau grafik native.
+- Mode offline menyimpan halaman yang pernah dibuka; materi hari yang belum pernah dibuka tetap perlu internet.
 - Proyek ini tidak berafiliasi dengan Microsoft dan tidak memberi sertifikasi resmi.
 - Lisensi proyek belum ditentukan.

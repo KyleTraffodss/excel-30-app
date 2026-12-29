@@ -34,3 +34,15 @@ Berikutnya: integrasikan UI, uji alur tamu di browser, lalu hari 2–7.
 - Keterbatasan: tanpa UI grafik/pivot/slicer/format bersyarat; sel aktif kembali ke awal setelah refresh.
 - Subagent: gelombang 1 selesai, tidak ada yang berjalan.
 - Berikutnya: hari 2–7 (termasuk SUM hari 6 dan Proyek 1), lalu tutor/ulasan dan offline, lalu pivot dan hari 8–28.
+
+## Checkpoint 3 (29 Des 2026): seluruh 30 hari dan fitur utama tersambung
+- Materi hari 2–30 (referensi, logika, tanggal, teks, lookup, tabel, validasi, larik dinamis, pivot, visual, impor, komunikasi), 4 proyek (hari 7/14/21/28), 100 tantangan, 10 simulasi, data CSV latihan, dan kunci ujian varian A–E sudah di repo.
+- Halaman baru tersambung: Latihan, Proyek, Ulasan, Ujian akhir + peninjau, Analitik, BukuKesalahan, Pencapaian, Profil, Pengaturan (cadangan/pulihkan/hapus), Bantuan, Pustaka fungsi. `src/ui/gaya/ujian.css` yang hilang ditambahkan (build sempat gagal).
+- Tutor lokal: baris petunjuk `arahan(kode)` tampil di umpan balik jawaban salah.
+- Offline: `public/sw.js` (network-first, cache fallback) didaftarkan saat production; halaman yang pernah dibuka termuat offline.
+- Uji: `npx vitest run` 807/807 (14 berkas); `npx tsc --noEmit` bersih; `npx eslint .` 0 galat (1 peringatan lama); `npm run build` berhasil; `node skrip/e2e.mjs` 12/12 lulus (±57 dtk) dengan `EXCEL30_PLAYWRIGHT` menunjuk Playwright di omniroute.
+- E2E baru: semua halaman di 360/768/1366, profil + pengaturan + cadangan/pulihkan/reset, offline, satu tantangan pusat latihan, ujian mandiri kumpulkan kosong + hasil tersimpan.
+- Perbaikan uji: selector `Lainnya` dibedakan antara navigasi dan toolbar grid; label select dicocokkan lewat awalan (Playwright menyertakan teks opsi); tombol Tutup dialog dibatasi; symlink uji Windows memakai junction; cadangan memakai amplop `{format,versi,checksum,isi}`.
+- Perintah e2e di mesin ini: `EXCEL30_PLAYWRIGHT='C:/Users/acera/AppData/Roaming/npm/node_modules/omniroute/node_modules/playwright' node skrip/e2e.mjs`.
+- BELUM DIUJI: Firefox/Safari, HP fisik, pembaca layar, axe, uji beban server, alur ulasan dan ujian mode server lewat browser. BLOCKED: Excel asli.
+- Laporan lengkap: `docs/QA.md`. Paket ZIP: `rilis/excel-30-app-final.zip` (tidak di-commit).
