@@ -1,6 +1,11 @@
-/* Simpan halaman yang pernah dibuka agar masih bisa dimuat saat offline. */
-const CACHE = 'excel30-v1';
-self.addEventListener('install', () => { void self.skipWaiting(); });
+/* Semua aset build disimpan saat pemasangan agar seluruh materi bisa dibuka offline. */
+const DAFTAR = /* __DAFTAR_ASET__ */ [];
+const CACHE = 'excel30-v2';
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => Promise.all(DAFTAR.map((u) => c.add(u).catch(() => undefined))))
+    .then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))

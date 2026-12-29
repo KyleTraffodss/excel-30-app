@@ -62,22 +62,23 @@ export default [
       assert.equal(await p.getByLabel('Nama panggilan').inputValue(), 'Wati');
     } finally { await b.close(); }
   } },
-,
-  { nama: 'offline: halaman yang pernah dibuka tetap termuat', jalan: async ({ chromium, url, galat }) => {
+  { nama: 'offline: materi yang belum pernah dibuka tetap termuat dari precache', jalan: async ({ chromium, url, galat }) => {
     const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage();
-    p.setDefaultTimeout(12000);
+    p.setDefaultTimeout(15000);
     p.on('pageerror', (e) => galat.push(e.message));
     try {
-      await p.goto(`${url}#/bantuan`);
-      await p.getByRole('heading', { name: 'Bantuan', exact: true }).waitFor();
+      await p.goto(url);
+      await p.getByRole('link', { name: 'Mulai dari nol' }).waitFor();
       await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
       await p.reload();
       await p.waitForFunction(() => !!navigator.serviceWorker.controller);
-      await p.locator('main h1').filter({ hasText: 'Bantuan' }).waitFor();
       await c.setOffline(true);
+      await p.goto(`${url}#/kelas/h10-p1/a`);
+      await p.getByRole('button', { name: /^Periksa/ }).waitFor();
       await p.reload();
-      await p.locator('main h1').filter({ hasText: 'Bantuan' }).waitFor();
-      await p.getByText('Panduan singkat memakai Excel 30 Hari.').waitFor();
+      await p.getByRole('button', { name: /^Periksa/ }).waitFor();
+      await p.goto(`${url}#/pustaka`);
+      await p.getByRole('heading', { name: 'Pustaka fungsi', exact: true }).waitFor();
     } finally { await c.close(); await b.close(); }
   } },
 ];
