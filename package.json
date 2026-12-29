@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "node skrip/e2e.mjs"
+    "e2e": "node skrip/e2e.mjs",
+    "e2e:excel": "node skrip/e2e-excel.mjs",
+    "beban": "node skrip/uji-beban.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",
