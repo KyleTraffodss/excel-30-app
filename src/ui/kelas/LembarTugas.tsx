@@ -11,6 +11,7 @@ import type { KendaliGrid } from '../grid/kendali';
 import type { IdAlat } from '../grid/perintah';
 import { Bingkai, type Laci } from './Bingkai';
 import { Demo } from './Demo';
+import { arahan } from './ulasan';
 import { useTugas } from './useTugas';
 
 /** Satu tugas lembar kerja: kerjakan → periksa → umpan balik → perbaiki → lanjut. */
@@ -22,7 +23,7 @@ export function LembarTugas({ tugas, alat, konteks, penjelasan, demo, onLanjut, 
     <>
       {k.konflik && <Pesan jenis="peringatan" umumkan><p>Tugas ini juga dikerjakan di tab lain. Versi terbarunya sudah dimuat; perubahan di sini yang bentrok disimpan sebagai salinan.</p><div><Tombol onClick={k.tutupKonflik}>Mengerti</Tombol></div></Pesan>}
       {k.lulus ? <Pesan jenis="sukses" umumkan><strong>{k.hint >= 4 ? 'Benar, dengan bantuan.' : 'Benar.'}</strong><Teks>{tugas.solusi.alasan}</Teks>{tugas.prediksi && <Prediksi c={k.kendali} p={tugas.prediksi} />}</Pesan>
-        : u && <Pesan jenis={h!.nilaiBenarCaraLain ? 'info' : 'peringatan'} umumkan className={k.segar ? '' : 'usang'}><Teks>{u.pesan}</Teks>{k.macet && <div className="deret">{demo && <Tombol onClick={() => setContoh(true)}>Lihat contoh lain</Tombol>}{tugas.varian && <Tombol onClick={k.varianBaru}>Coba soal serupa</Tombol>}</div>}</Pesan>}
+        : u && <Pesan jenis={h!.nilaiBenarCaraLain ? 'info' : 'peringatan'} umumkan className={k.segar ? '' : 'usang'}><Teks>{u.pesan}</Teks>{k.segar && u.kode && <p className="kecil"><strong>Petunjuk tutor.</strong> {arahan(u.kode)}</p>}{k.macet && <div className="deret">{demo && <Tombol onClick={() => setContoh(true)}>Lihat contoh lain</Tombol>}{tugas.varian && <Tombol onClick={k.varianBaru}>Coba soal serupa</Tombol>}</div>}</Pesan>}
       {!!h?.belumDinilai && <Pesan><p>{h.belumDinilai} bagian belum dinilai otomatis:</p>{h.cek.filter((x) => x.status === 'belumDinilai').map((x) => <Teks key={x.ke}>{x.pesan}</Teks>)}</Pesan>}
       {k.bisaBatalUlang && !k.lulus && <Pesan umumkan><p>{k.hint >= 5 && k.kendali.sesi.jejak.length > 0 ? 'Ini cara penyelesaiannya. Coba kerjakan sendiri setelah melihatnya.' : 'Lembar kembali ke awal.'}</p><div><Tombol ikon="urungkan" onClick={k.batalUlang}>Kembalikan pekerjaanku</Tombol></div></Pesan>}
     </>
