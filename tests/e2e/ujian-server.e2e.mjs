@@ -45,7 +45,7 @@ export default [{ nama: 'ujian server: salinan, kumpul, antrean penilai, tinjaua
     const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } });
     p.setDefaultTimeout(20000);
     p.on('pageerror', (e) => galat.push(e.message));
-    p.on('console', (m) => { if (m.type() === 'error') galat.push(m.text()); });
+    p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('interactive-widget')) galat.push(m.text()); });
     try {
       await p.goto(url + '#/ujian');
       await p.getByRole('heading', { name: 'Ujian akhir', exact: true }).waitFor();

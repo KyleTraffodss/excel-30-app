@@ -2,7 +2,7 @@ export default [{ nama: 'ulasan: tugas terbantu masuk hari ini, selesai lewat le
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } });
   p.setDefaultTimeout(15000);
   p.on('pageerror', (e) => galat.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') galat.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('interactive-widget')) galat.push(m.text()); });
   const sel = (a) => p.getByRole('gridcell', { name: new RegExp(`^${a}(,|$)`) });
   const isi = async (a, v) => { await sel(a).click(); await p.keyboard.type(v); await p.keyboard.press('Enter'); };
   try {

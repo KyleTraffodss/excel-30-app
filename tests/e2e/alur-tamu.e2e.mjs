@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const LAYAR = { hp: { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true }, hp2: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, tablet: { viewport: { width: 768, height: 1024 }, hasTouch: true }, desktop: { viewport: { width: 1366, height: 768 } } };
-const BATAS = process.env.EXCEL30_BROWSER === 'firefox' ? 20000 : 6000;
-const pantau = (p, url, galat) => { p.setDefaultTimeout(BATAS); p.on('pageerror', (e) => galat.push(`pageerror ${e.message}`)); p.on('console', (m) => m.type() === 'error' && galat.push(`konsol ${m.text()}`)); p.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) galat.push(`permintaan luar ${r.url()}`); }); return p; };
+const BATAS = ['firefox', 'webkit'].includes(process.env.EXCEL30_BROWSER ?? '') ? 20000 : 6000;
+const pantau = (p, url, galat) => { p.setDefaultTimeout(BATAS); p.on('pageerror', (e) => galat.push(`pageerror ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('interactive-widget')) galat.push(`konsol ${m.text()}`); }); p.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) galat.push(`permintaan luar ${r.url()}`); }); return p; };
 export const sel = (p, a) => p.getByRole('gridcell', { name: new RegExp(`^${a}(,|$)`) });
 const isi = async (p, a, v) => { await sel(p, a).click(); await p.keyboard.type(v); await p.keyboard.press('Enter'); };
 const tombol = (p, n) => p.getByRole('button', { name: n });

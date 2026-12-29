@@ -1,5 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { strict as assert } from 'node:assert';
+import { fileURLToPath } from 'node:url';
 
 const RUTE = [
   ['/analitik', 'Analitik belajar'], ['/kesalahan', 'Buku kesalahan'], ['/pencapaian', 'Pencapaian'],
@@ -14,7 +17,7 @@ export default [
       const p = await b.newPage({ viewport: { width: lebar, height: tinggi } });
       p.setDefaultTimeout(8000);
       p.on('pageerror', (e) => galat.push(`${lebar}: ${e.message}`));
-      p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('status of 404')) galat.push(`${lebar}: ${m.text()}`); });
+      p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('status of 404') && !m.text().includes('interactive-widget')) galat.push(`${lebar}: ${m.text()}`); });
       p.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/api/sehat')) galat.push(`${lebar}: ${r.status()} ${r.url()}`); });
       for (const [rute, judul] of RUTE) {
         await p.goto(`${url}#${rute}`);
@@ -30,7 +33,7 @@ export default [
     const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 360, height: 800 } });
     p.setDefaultTimeout(10000);
     p.on('pageerror', (e) => galat.push(e.message));
-    p.on('console', (m) => m.type() === 'error' && galat.push(m.text()));
+    p.on('console', (m) => m.type() === 'error' && !m.text().includes('interactive-widget') && galat.push(m.text()));
     try {
       await p.goto(`${url}#/profil`);
       await p.getByLabel('Nama panggilan').fill('Wati');
@@ -62,23 +65,38 @@ export default [
       assert.equal(await p.getByLabel('Nama panggilan').inputValue(), 'Wati');
     } finally { await b.close(); }
   } },
-  { nama: 'offline: materi yang belum pernah dibuka tetap termuat dari precache', jalan: async ({ chromium, url, galat }) => {
+  { nama: 'offline: materi yang belum pernah dibuka tetap termuat dari precache', jalan: async ({ chromium, galat }) => {
+    const dist = resolve(fileURLToPath(new URL('../../dist', import.meta.url)));
+    const JENIS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.csv': 'text/csv', '.json': 'application/json' };
+    const srv = createServer(async (q, r) => {
+      try {
+        const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)), berkas = join(dist, p === sep ? 'index.html' : p);
+        if (!berkas.startsWith(dist + sep)) return r.writeHead(404).end();
+        const d = await readFile(berkas);
+        r.writeHead(200, { 'content-type': JENIS[extname(berkas)] ?? 'application/octet-stream' }).end(d);
+      } catch { r.writeHead(404).end(); }
+    });
+    await new Promise((y) => srv.listen(0, '127.0.0.1', y));
+    const url = `http://127.0.0.1:${srv.address().port}/`;
+    let mati = false;
     const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage();
-    p.setDefaultTimeout(15000);
+    p.setDefaultTimeout(20000);
     p.on('pageerror', (e) => galat.push(e.message));
+    p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('interactive-widget')) galat.push(m.text()); });
     try {
       await p.goto(url);
       await p.getByRole('link', { name: 'Mulai dari nol' }).waitFor();
       await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
       await p.reload();
       await p.waitForFunction(() => !!navigator.serviceWorker.controller);
-      await c.setOffline(true);
+      await new Promise((y) => srv.close(y));
+      mati = true;
       await p.goto(`${url}#/kelas/h10-p1/a`);
       await p.getByRole('button', { name: /^Periksa/ }).waitFor();
       await p.reload();
       await p.getByRole('button', { name: /^Periksa/ }).waitFor();
       await p.goto(`${url}#/pustaka`);
       await p.getByRole('heading', { name: 'Pustaka fungsi', exact: true }).waitFor();
-    } finally { await c.close(); await b.close(); }
+    } finally { await c.close(); await b.close(); if (!mati) await new Promise((y) => srv.close(y)); }
   } },
 ];

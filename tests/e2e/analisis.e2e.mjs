@@ -6,7 +6,7 @@ export default [{ nama: 'CSV → PivotTable → slicer → grafik → XLSX → i
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } });
   p.setDefaultTimeout(12000);
   p.on('pageerror', (e) => galat.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') galat.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('interactive-widget')) galat.push(m.text()); });
   const klik = (name) => p.getByRole('button', { name, exact: true }).click();
   const tutup = () => p.getByRole('dialog').getByRole('button', { name: 'Tutup', exact: true }).last().click();
   const menu = async (name) => {

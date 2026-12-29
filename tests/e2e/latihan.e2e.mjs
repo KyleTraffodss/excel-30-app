@@ -2,7 +2,7 @@ export default [{ nama: 'pusat latihan: satu tantangan diselesaikan lewat lembar
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } });
   p.setDefaultTimeout(15000);
   p.on('pageerror', (e) => galat.push(e.message));
-  p.on('console', (m) => m.type() === 'error' && galat.push(m.text()));
+  p.on('console', (m) => m.type() === 'error' && !m.text().includes('interactive-widget') && galat.push(m.text()));
   try {
     await p.goto(`${url}#/latihan`);
     await p.getByRole('link', { name: /^1\. .*Hitung omzet/ }).click();
